@@ -37,9 +37,9 @@
         ${[['🍲', 'Tajine de poulet', '65'], ['🥘', 'Couscous royal', '80'], ['🥗', 'Salade marocaine', '30']].map(([e, n, p], i) => `<div style="display:flex;align-items:center;gap:10px;margin-top:16px;padding:10px;border:3px solid ${K};border-radius:14px;background:${i === 0 && lt > 11.9 ? '#dff3e1' : '#fff'}"><span style="font-size:40px">${e}</span><div style="font:800 21px Cairo;color:#1d2a4d;line-height:1.1">${n}<br><span style="color:#e0673f">${p} DH</span></div></div>`).join('')}
         <div style="margin-top:18px;text-align:center;font:900 24px Cairo;color:#fff;background:${lt > 11.9 ? '#3e9a52' : '#5a7fd6'};border-radius:14px;padding:8px">${lt > 11.9 ? '✓ Commande envoyée' : 'Commander'}</div></div>`, pst(lt, 9.05, .35, 60));
       h += chip(800, 380, '🧳 🇫🇷', lt, 9.1, '#fff', '#1d2a4d', 44, 0);
-      h += chip(772, 560, '💡 فهم كلشي', lt, 10.8, '#ffc83d', '#1d2a4d', 30);
-      h += chip(772, 680, '✓ بلا غلط', lt, 11.95, '#5fcf86', '#fff', 30);
-      h += chip(560, 960, '🔁 كيرجع عاوتاني… ❤️', lt, 13.6, '#fde0e0', '#d94848', 36);
+      h += chip(480, 975, '💡 فهم كلشي', lt, 10.8, '#ffc83d', '#1d2a4d', 32);
+      h += chip(760, 975, '✓ بلا غلط', lt, 11.95, '#5fcf86', '#fff', 32);
+      h += chip(540, 1085, '🔁 كيرجع عاوتاني… ❤️', lt, 13.6, '#fde0e0', '#d94848', 36);
     }
     const pose = lt < 3 ? 'present' : lt < 9 ? 'point' : lt < 13.5 ? 'pointUp' : 'thumbs';
     return { bg: '#fff1c7', tag: lt < 9 ? 'All Languages 🌍' : 'Tourists ✈️', html: h, pose };
@@ -54,7 +54,7 @@
         <div style="margin-top:26px;font:900 30px Cairo;background:#fff;border:4px solid ${K};border-radius:16px;padding:10px">${G}</div>
         <div style="margin-top:20px;font:800 22px Cairo;color:#8a93a6;direction:ltr">"Délicieux ! ⭐⭐⭐⭐⭐"</div></div>`, pst(lt, -.2, .3, 60));
       h += chip(850, 440, '🧾 #128', lt, .1, '#fff', '#1d2a4d', 30, 0);
-      h += chip(840, 760, '👆 كليكة وحدة', lt, 3.4, '#ffc83d', '#1d2a4d', 30);
+      h += chip(560, 960, '👆 كليكة وحدة', lt, 3.4, '#ffc83d', '#1d2a4d', 34);
     } else {
       // Google Maps ranking: our restaurant climbs to #1
       const k = eo(P(lt, 5.4, 1.6)), rev = Math.round(lerp(126, 482, eo(P(lt, 5.2, 2.6))));
