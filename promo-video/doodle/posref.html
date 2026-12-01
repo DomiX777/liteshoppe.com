@@ -1,0 +1,156 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf)}
+html,body{margin:0;background:#050403;width:1080px;height:1920px;overflow:hidden}
+#cap{position:absolute;right:72px;left:72px;top:240px;direction:rtl;text-align:right;font:800 64px/1.32 Cairo;color:#f4eee6}
+#cap span{display:inline-block;margin-left:.24em}
+.lab{position:absolute;left:0;width:1080px;text-align:center;direction:rtl;font:700 34px Cairo;word-spacing:22px;white-space:nowrap}
+</style></head><body>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="position:absolute;inset:0">
+  <defs>
+    <filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="gl2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="warm" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#4a3420" stop-opacity=".75"/><stop offset=".55" stop-color="#20160d" stop-opacity=".35"/><stop offset="1" stop-color="#050403" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c896" stop-opacity=".02"/><stop offset="1" stop-color="#e8c896" stop-opacity=".30"/></linearGradient>
+  </defs>
+  <g id="g"></g>
+</svg>
+<div id="labs"></div>
+<div id="cap"></div>
+<script src="ins_pos3.js"></script>
+<script>
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), P = (t, a, d) => cl((t - a) / d), lerp = (a, b, k) => a + (b - a) * k;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const W = '#f4eee6', AMB = '#d9a65a', LAB = '#c9a26a', DIM = '#6d6862';
+const GA = 890, GB = 1370;                       // ground lines (top / bottom business)
+const st = (c, w, f = 'none') => `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="${f}"`;
+// glowing stick figure (reference proportions: head r~33, thick strokes)
+function fig(x, g, o = {}) {
+  const s = o.s || 1, c = o.c || W, op = o.op === undefined ? 1 : o.op, ph = o.walk;
+  const head = g - 300 * s, neck = head + 36 * s, hip = g - 120 * s, sh = neck + 22 * s;
+  const sw = ph === undefined ? 10 : Math.sin(ph) * 24;
+  const L = (a, len) => { const r = a * Math.PI / 180; return [Math.sin(r) * len, Math.cos(r) * len]; };
+  const [l1x, l1y] = L(sw, 122 * s), [l2x, l2y] = L(-sw, 122 * s);
+  const [la, ra] = o.arms || [22, -22];
+  const [a1x, a1y] = L(la, 112 * s), [a2x, a2y] = L(ra, 112 * s);
+  return `<g filter="url(#gl)" opacity="${op}"><circle cx="${x}" cy="${head}" r="${32 * s}" fill="${c}"/>
+    <path d="M${x} ${neck} L${x} ${hip} M${x} ${hip} L${x + l1x} ${hip + l1y} M${x} ${hip} L${x + l2x} ${hip + l2y} M${x} ${sh} L${x + a1x} ${sh + a1y} M${x} ${sh} L${x + a2x} ${sh + a2y}" ${st(c, 15 * s)}/></g>`;
+}
+// counter + register (reference: box 100..400 x, 150 tall; register 290..393)
+function shop(g, op = 1, extra = '') {
+  const c = op < .5 ? DIM : W;
+  return `<g filter="url(#gl)" opacity="${Math.max(op, .55)}"><rect x="100" y="${g - 155}" width="300" height="155" ${st(c, 9, '#050403')}/><rect x="292" y="${g - 270}" width="100" height="115" ${st(c, 8, '#050403')}/><rect x="335" y="${g - 200}" width="8" height="26" fill="${c}"/>${extra}</g>`;
+}
+const worker = (g, op = 1, o = {}) => fig(250, g - 14, Object.assign({ op, arms: [28, -60], c: op < .5 ? DIM : W }, o));
+const groundLine = (g, op = .35) => `<path d="M100 ${g} L1080 ${g}" ${st('#3a2c1d', 3)} opacity="${op}"/>`;
+const crowd = (g, lt, n, x0, x1, speed, op = 1, seed = 0) => { let h = ''; for (let i = 0; i < n; i++) { const span = x1 - x0, x = x0 + (((i * 131 + seed * 57) + lt * speed) % span + span) % span; h += fig(x, g, { s: .62, walk: lt * 6.5 + i * 1.9, op: op * cl(Math.min(x - x0, x1 - x) / 60) }); } return h; };
+function lab(txt, y, op, col = LAB, size = 34) { return op <= .01 ? '' : `<div class="lab" style="top:${y}px;opacity:${op};color:${col};font-size:${size}px">${txt}</div>`; }
+function megaphone(x, y, lt, op = 1) {
+  let h = `<g filter="url(#gl)" opacity="${op}"><path d="M${x - 40} ${y - 14} L${x + 40} ${y - 46} L${x + 40} ${y + 46} L${x - 40} ${y + 14} Z" ${st(W, 9, '#050403')}/>`;
+  for (let i = 0; i < 3; i++) { const k = ((lt * 1.4 + i / 3) % 1); h += `<path d="M${x + 70 + k * 70} ${y - 40 - k * 40} Q${x + 110 + k * 90} ${y} ${x + 70 + k * 70} ${y + 40 + k * 40}" ${st(W, 6)} opacity="${1 - k}"/>`; }
+  return h + '</g>';
+}
+const SC = {};
+let WT = {};   // word -> time within scene
+const wt = (w, def) => (WT[w] !== undefined ? WT[w] : def);
+SC.p1 = (lt, D) => {
+  const a = eo(P(lt, 0, .6)), b = eo(P(lt, .35, .6));
+  let g = groundLine(GA) + groundLine(GB) + worker(GA, a) + shop(GA, a) + worker(GB, b) + shop(GB, b);
+  const t1 = wt('المدينة،', 2.3), t2 = wt('المينيو،', 3.6), t3 = wt('الميزانية…', 5), t4 = wt('ولكن', 6.5);
+  const sep = eo(P(lt, t4, 1.0));
+  g += `<path d="M${540 - 300 * sep} 990 L${540 + 300 * sep} 990" ${st(AMB, 3)} opacity=".55"/>`;
+  const labs = lab('نفس المدينة', 965, P(lt, t1 - .1, .3) * (1 - P(lt, t2 - .2, .2))) + lab('نفس المينيو', 965, P(lt, t2 - .1, .3) * (1 - P(lt, t3 - .2, .2))) + lab('نفس الميزانية', 965, P(lt, t3 - .1, .3) * (1 - P(lt, t4, .3)));
+  return { g, labs, glow: [540, 1130, 820] };
+};
+SC.p2 = (lt, D) => {
+  const fb = lerp(1, .25, P(lt, 0, .5));
+  let g = groundLine(GA, .5) + groundLine(GB, .2) + worker(GB, fb) + shop(GB, fb);
+  const up = eo(P(lt, .3, .6));
+  g += fig(250, GA - 14, { arms: [28, lerp(-60, -150, up)] }) + shop(GA, 1);
+  g += megaphone(385, GA - 14 - 340 - 20 * up, lt, up);
+  g += crowd(GA, lt, 7, 470, 1080, 95, P(lt, wt('الطلبة،', 2.2) - .3, .6));
+  const labs = lab('الماكلة ديالنا بنينة', GA + 50, P(lt, wt('الماكلة', 8.5) - .1, .4), LAB, 34);
+  return { g, labs, glow: [600, GA - 150, 700] };
+};
+SC.p3 = (lt, D) => {
+  const fa = lerp(1, .25, P(lt, 0, .5));
+  let g = groundLine(GA, .2) + groundLine(GB, .5) + worker(GA, fa) + shop(GA, fa);
+  g += worker(GB, 1) + shop(GB, 1, `<rect x="152" y="${GB - 205}" width="40" height="50" ${st(AMB, 7, '#050403')}/>` + [0, 1, 2].map(i => `<path d="M${160 + i * 12} ${GB - 215} q-8 -14 0 -26 q8 -14 0 -26" ${st(AMB, 4)} opacity="${.5 + .5 * Math.sin(lt * 4 + i)}"/>`).join(''));
+  const k = eo(P(lt, .8, 1.2));
+  g += fig(lerp(1120, 900, k), GB, { walk: k < 1 ? lt * 6 : undefined, arms: [18, -18] });
+  const labs = lab('كليان ما كيتسناش', GB + 50, P(lt, wt('الكليان', 3.6) - .1, .4));
+  return { g, labs, glow: [600, GB - 150, 700] };
+};
+SC.p4 = (lt, D) => {
+  let g = groundLine(GA, .2) + groundLine(GB, .5) + worker(GA, .25) + shop(GA, .25);
+  g += worker(GB, 1) + shop(GB, 1, `<rect x="152" y="${GB - 205}" width="40" height="50" ${st(AMB, 7, '#050403')}/>`);
+  g += `<rect x="790" y="${GB - 280}" width="90" height="280" ${st(AMB, 7, '#c98f45')} fill-opacity=".55" filter="url(#gl)"/>` + fig(940, GB, { arms: [18, -18] });
+  // icons arc: POS screen, kitchen, stock box, phone (appear with their words)
+  const IC = [['الكاشير،', 3.6, 470, GB - 470, `<rect x="0" y="0" width="80" height="58" rx="6" ${st(AMB, 7)}/><path d="M40 58 V78 M18 80 H62" ${st(AMB, 7)}/>`],
+    ['الكوزينة،', 4.6, 610, GB - 540, `<path d="M6 30 H84 M14 30 V70 H76 V30 M30 30 Q45 2 60 30" ${st(AMB, 7)}/>`],
+    ['الستوك…', 5.6, 750, GB - 560, `<path d="M10 25 L45 8 L80 25 L80 70 L45 86 L10 70 Z M10 25 L45 42 L80 25 M45 42 V86" ${st(AMB, 6)}/>`],
+    ['التطبيق', 7.0, 890, GB - 520, `<rect x="16" y="0" width="52" height="88" rx="10" ${st(AMB, 7)}/><path d="M34 74 H50" ${st(AMB, 6)}/>`]];
+  IC.forEach(([w, d, x, y, svg]) => { const k = eo(P(lt, wt(w, d) - .1, .4)); if (k > 0) g += `<g filter="url(#gl)" opacity="${k}" transform="translate(${x},${y + (1 - k) * 40})">${svg}</g>`; });
+  g += `<path d="M470 ${GB - 390} L980 ${GB - 390}" ${st('#3a2c1d', 3)} opacity="${P(lt, 3.2, .5)}"/>`;
+  const labs = lab('مبني على التنظيم', GB + 50, P(lt, wt('التنظيم:', 3.0) - .1, .4));
+  return { g, labs, glow: [620, GB - 200, 720] };
+};
+SC.p5 = (lt, D) => {
+  const t2 = wt('التاني', 3.3);
+  let g = groundLine(GA) + groundLine(GB) + worker(GA, 1) + shop(GA, 1) + worker(GB, 1) + shop(GB, 1);
+  g += `<path d="M300 990 L780 990" ${st(AMB, 3)} opacity=".5"/>`;
+  g += crowd(GA, lt, 6, 470, 1080, 60, .22 * P(lt, .4, .8));
+  const labs = lab('ماكلة يقدرو يبغيوها', GA + 50, P(lt, .5, .4)) + lab('سبب باش يرجع', GB + 50, P(lt, t2 - .1, .4));
+  return { g, labs, glow: [540, 1130, 820] };
+};
+SC.p6 = (lt, D) => {
+  let g = groundLine(GA, .5) + groundLine(GB, .2) + worker(GB, .25) + shop(GB, .25);
+  g += fig(250, GA - 14, { arms: [28, -150] }) + shop(GA, 1) + megaphone(385, GA - 374, lt, 1);
+  g += crowd(GA, lt, 8, 470, 1080, 150, 1, 3);
+  const labs = lab('ساهل تنساه', GA + 50, P(lt, wt('كينساك.', 5.2) - .2, .4), LAB);
+  return { g, labs, glow: [600, GA - 150, 700] };
+};
+SC.p7 = (lt, D) => {
+  const k = eo(P(lt, 0, 1.0)), G = 1300;
+  let g = `<path d="M470 560 L610 560 L800 ${G} L280 ${G} Z" fill="url(#cone)" opacity="${k}"/><ellipse cx="540" cy="${G}" rx="270" ry="26" fill="#e8c896" opacity="${.18 * k}"/><path d="M100 ${G} L980 ${G}" ${st('#3a2c1d', 3)} opacity=".5"/>`;
+  g += fig(540, G, { s: 1.15, arms: [16, -16], op: k });
+  const labs = lab('شنو بعتي', G + 50, P(lt, wt('شنو', 5.4) - .1, .4), LAB, 32) + lab('شكون خدم', G + 100, P(lt, wt('شكون', 6.4) - .1, .4), LAB, 32) + lab('فين مشات الفلوس', G + 150, P(lt, wt('مشات', 7.4) - .2, .4), AMB, 32);
+  return { g, labs, glow: [540, 1150, 700] };
+};
+SC.p8 = (lt, D) => {
+  const G = 1300, k = eo(P(lt, .2, 1.0));
+  let g = `<path d="M470 560 L610 560 L800 ${G} L280 ${G} Z" fill="url(#cone)"/><ellipse cx="540" cy="${G}" rx="270" ry="26" fill="#e8c896" opacity=".18"/><path d="M100 ${G} L980 ${G}" ${st('#3a2c1d', 3)} opacity=".5"/>`;
+  [150, 260, 370, 710, 820, 930].forEach((x, i) => { g += fig(x, G, { s: .62, op: .7 * k * cl((lt - .2 - i * .08) * 3) }); });
+  g += fig(540, G, { s: 1.15, arms: [16, -16] });
+  const k2 = P(lt, wt('خاصك', 2.0), .5);
+  if (k2 > 0) g += `<g filter="url(#gl)" opacity="${k2}"><rect x="600" y="${G - 210}" width="34" height="42" ${st(AMB, 6, '#050403')}/></g>`;
+  const labs = lab('الأحسن منظّم', G + 50, P(lt, wt('منظّم.', 3.0) - .3, .4), AMB, 38);
+  return { g, labs, glow: [540, 1150, 700] };
+};
+SC.p9 = (lt, D) => {
+  const k = eo(P(lt, 0, .7));
+  const labs = `<div style="position:absolute;left:0;width:1080px;top:${lerp(780, 750, k)}px;text-align:center;opacity:${k};filter:drop-shadow(0 0 22px #e8c89688)">
+      <div style="font:900 150px Cairo;color:${W};letter-spacing:14px;line-height:1">POS</div><div style="font:800 40px Cairo;color:${AMB};letter-spacing:14px;margin-top:6px">by KOPRAX</div></div>
+    <div style="position:absolute;left:0;width:1080px;top:1110px;text-align:center;opacity:${P(lt, .9, .4)}"><span style="display:inline-block;background:${W};color:#111;font:800 46px Cairo;border-radius:18px;padding:10px 44px;direction:rtl">كتب "POS" فالكومونتير</span></div>
+    <div style="position:absolute;left:0;width:1080px;top:1215px;text-align:center;opacity:${P(lt, 1.6, .4)};font:700 30px Cairo;color:#a89f92;direction:rtl">ونتواصلو معاك</div>`;
+  return { g: '', labs, glow: [540, 960, 700], nocap: true };
+};
+function caps(C, lt) {
+  const i = C.findIndex(c => lt >= c[1] && lt < c[2]), el = document.getElementById('cap');
+  if (i < 0) { el.innerHTML = ''; return; }
+  el.innerHTML = C[i][0].map(w => { const k = P(lt, w[1] - .05, .2); return `<span style="opacity:${k};transform:translateY(${(1 - eo(k)) * 16}px)">${w[0]}</span>`; }).join('');
+}
+window.seek = function (T) {
+  const it = SCN.find(x => T >= x.start && T < x.start + x.dur) || SCN[SCN.length - 1];
+  const lt = T - it.start - it.lead, D = it.dur - it.lead;
+  WT = {}; it.caps.forEach(c => c[0].forEach(w => { if (WT[w[0]] === undefined) WT[w[0]] = w[1] - it.lead; }));
+  const r = SC[it.id](lt, D), fade = P(T - it.start, 0, .35);
+  const [gx, gy, gr] = r.glow;
+  document.getElementById('g').innerHTML = `<circle cx="${gx}" cy="${gy}" r="${gr}" fill="url(#warm)"/><g opacity="${lerp(.25, 1, fade)}">${r.g}</g>`;
+  document.getElementById('labs').innerHTML = r.labs;
+  if (r.nocap) document.getElementById('cap').innerHTML = '';
+  else caps(it.caps.map(c => [c[0].map(w => [w[0], w[1] - it.lead]), c[1] - it.lead, c[2] - it.lead]), lt);
+};
+window.DUR = TOTAL3;
+document.fonts.load('800 64px Cairo').then(() => { window.READY = 1; seek(0); });
+</script></body></html>
