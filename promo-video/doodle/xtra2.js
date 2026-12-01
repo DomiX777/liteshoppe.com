@@ -72,6 +72,30 @@
     const pose = lt < 4.7 ? 'present' : lt < 8.4 ? 'pointUp' : 'cheer';
     return { bg: '#dde7fb', tag: 'Google Reviews ⭐', html: h, pose };
   };
+  SC.loyal = lt => {
+    // loyalty card: stamps/points fill, reward unlocks, customer returns; then ON/OFF toggle
+    let h = '';
+    const T = { pts: 3.6, gift: 5.5, back: 7.5, choice: 10.9 };
+    const pts = Math.round(lerp(0, 120, eo(P(lt, T.pts || 2.6, 2.4))));
+    const stamps = Math.min(6, Math.floor(P(lt, T.pts || 2.6, 2.4) * 6.01));
+    const rew = lt > (T.gift || 5.2);
+    h += box(470, 340, 330, 560, `<div style="width:100%;height:100%;background:#fff;border:7px solid ${K};border-radius:44px;box-shadow:8px 8px 0 ${K};padding:40px 20px;text-align:center">
+      <div style="font:900 28px Cairo;color:#8a63d2">⭐ Loyalty</div>
+      <div style="font:1000 64px Cairo;color:#1d2a4d;direction:ltr;margin-top:6px">${pts}<span style="font-size:28px;color:#8a93a6"> pts</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 6px 0">${[0, 1, 2, 3, 4, 5].map(i => `<div style="height:66px;border-radius:50%;border:4px solid ${K};background:${i < stamps ? '#ffc83d' : '#eef0f4'};display:flex;align-items:center;justify-content:center;font-size:34px;transform:scale(${i < stamps ? lerp(1.4, 1, eo(P(lt, (T.pts || 2.6) + (i + 1) * .4, .2))) : 1})">${i < stamps ? '☕' : ''}</div>`).join('')}</div>
+      <div style="margin-top:20px;font:900 26px Cairo;border-radius:14px;padding:8px;border:4px solid ${K};background:${rew ? '#5fcf86' : '#eef0f4'};color:${rew ? '#fff' : '#8a93a6'}">${rew ? '🎁 قهوة فابور!' : '🎁 · · ·'}</div></div>`, pst(lt, -.2, .3, 60));
+    h += chip(830, 380, '🧾 +20 pts', lt, (T.pts || 2.6) + .1, '#ebe1fb', '#5b3aa8', 30, 0);
+    h += chip(830, 500, '🏷️ −10%', lt, (T.gift || 5.2) + .3, '#ffc83d', '#1d2a4d', 30, 0);
+    h += chip(500, 940, '🔁 كيرجع عندك ديما', lt, T.back || 6.4, '#fde0e0', '#d94848', 34);
+    // ON / OFF toggle: your choice
+    if (lt > (T.choice || 9.0)) {
+      const on = lt < 12.3 ? false : lt < 13.1 ? true : lt < 14.0 ? false : true;
+      h += box(520, 1050, 470, 110, `<div style="white-space:nowrap;display:flex;align-items:center;gap:18px;background:#fff;border:5px solid ${K};border-radius:60px;box-shadow:6px 6px 0 ${K};padding:14px 24px;font:900 30px Cairo;color:#1d2a4d;direction:ltr">
+        <div style="width:96px;height:52px;border-radius:30px;border:4px solid ${K};background:${on ? '#5fcf86' : '#d5d9e2'};position:relative"><div style="position:absolute;top:4px;left:${on ? 48 : 4}px;width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid ${K}"></div></div>${on ? 'ON' : 'OFF'}<span style="font-size:24px;color:#8a93a6">· الاختيار ديالك</span></div>`, pst(lt, T.choice || 9.0, .3, 40));
+    }
+    const pose = lt < 2.5 ? 'present' : lt < 6.2 ? 'point' : lt < 8.8 ? 'cheer' : 'thumbs';
+    return { bg: '#ebe1fb', tag: 'Loyalty Points 🎁', html: h, pose };
+  };
   SC.custom = lt => {
     let h = '';
     const COLS = ['#3e9a52', '#5a7fd6', '#d94848', '#e0a800', '#8a63d2'];
