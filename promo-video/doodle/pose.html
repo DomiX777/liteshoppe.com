@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ar" dir="ltr"><head><meta charset="utf-8"><title>Koprax POS</title><style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf);font-weight:200 1000}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fdf1e2;font-family:Cairo,'Noto Color Emoji',sans-serif;color:#1d2a4d}
+.bg{position:absolute;inset:0}
+.bgc{position:absolute;width:1600px;height:1600px;left:-260px;top:-60px;border-radius:50%}
+#world{position:absolute;inset:0;transform-origin:50% 50%}
+.ring{position:absolute;border-radius:50%;border:6px solid rgba(255,255,255,.65)}
+#char{position:absolute;transform-origin:50% 100%}
+#char img{position:absolute;display:block}
+#ground{position:absolute;left:30px;right:30px;top:1184px;height:8px;border-radius:4px;background:#1d2a4d;opacity:.85}
+.it{position:absolute;display:none;transform-origin:50% 50%}
+.it>img{width:100%;height:100%;display:block}
+.card{background:#fff;border:5px solid #1d2a4d;border-radius:26px;box-shadow:7px 7px 0 #1d2a4d;display:flex;align-items:center;justify-content:center;padding:10px}
+.card img{max-width:100%;max-height:100%}
+.ic{width:100%;height:100%;background:#fff;border:5px solid #1d2a4d;border-radius:50%;box-shadow:5px 5px 0 #1d2a4d;display:flex;align-items:center;justify-content:center}
+.ic svg{width:70%;height:70%}
+#head{position:absolute;left:420px;right:10px;top:205px;text-align:center;font-weight:1000;font-size:46px;white-space:nowrap;direction:ltr;line-height:1.35}
+#head span{display:inline-block;padding:0 .22em;margin:0 .06em;opacity:0;position:relative;z-index:0}
+#head span.h:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:.18em;bottom:.06em;background:#ffd25a;border-radius:12px;transform:rotate(-1.5deg) scaleX(var(--k,0));transform-origin:left}
+#cap{direction:rtl;position:absolute;left:60px;right:60px;top:1235px;text-align:center;font-weight:900;font-size:64px;line-height:1.45;color:#1d2a4d}
+#cap .w{display:inline-block;margin:0 .12em;opacity:0}
+#cap .hl{position:relative;z-index:0;padding:0 .14em}
+#cap .hl:before{display:none}
+#cap .w{position:relative;z-index:0;padding:0 .14em}
+#cap .w:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:.2em;bottom:.06em;background:#ffcf3f;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.08);opacity:var(--b,0);transform:scale(var(--bs,1))}
+#cap .neg{color:#e5484d}
+.bubble{background:#fff;border:5px solid #1d2a4d;border-radius:24px;padding:6px 24px;font-weight:900;font-size:42px;white-space:nowrap;display:inline-block;box-shadow:5px 5px 0 #1d2a4d}
+.conf{position:absolute;width:16px;height:26px;border-radius:4px;display:none}
+#grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 62%,rgba(110,70,30,.12) 100%);pointer-events:none}
+</style></head><body>
+<div id="bgs"></div>
+<div id="burstBg" style="position:absolute;inset:0;display:none"></div>
+<div style="position:absolute;left:-200px;top:300px;width:1100px;height:1100px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 65%);pointer-events:none"></div>
+<div id="world">
+  <div class="ring" style="width:100px;height:100px;left:40px;top:330px"></div><div class="ring" style="width:60px;height:60px;left:960px;top:640px"></div><div class="ring" style="width:50px;height:50px;left:60px;top:1100px"></div>
+  <div id="items"></div>
+  <div id="xtra" style="position:absolute;inset:0"></div>
+  <svg id="rig" viewBox="0 0 300 760" style="position:absolute;left:30px;top:236px;width:395px;height:1000px;transform-origin:50% 95%;overflow:visible"></svg>
+  
+  <div id="confs"></div>
+</div>
+<div id="head"></div>
+<div id="cap"></div>
+<div id="btag" style="position:absolute;left:420px;right:10px;top:205px;text-align:center;font:1000 44px Cairo;color:#1d2a4d;direction:ltr"></div>
+<div id="btxt" style="direction:rtl;position:absolute;left:60px;right:60px;top:1235px;text-align:center;font-weight:900;font-size:64px;line-height:1.45;color:#1d2a4d;font-family:Cairo"></div>
+<div id="swipe" style="position:absolute;left:-200px;top:-200px;width:1480px;height:2320px;pointer-events:none;display:none">
+  <div style="position:absolute;inset:0;background:#ffc83d;transform:skewX(-14deg)"></div>
+  <div style="position:absolute;top:0;bottom:0;left:-170px;width:150px;background:#1f2f5c;transform:skewX(-14deg)"></div>
+  <div style="position:absolute;top:0;bottom:0;right:-170px;width:150px;background:#5b8cff;transform:skewX(-14deg)"></div>
+</div>
+<svg id="fxl" viewBox="0 0 1080 1920" style="position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none"></svg>
+<canvas id="grain" width="270" height="480"></canvas>
+<div id="vig"></div>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="stick.js"></script>
+<script src="hd.js"></script>
+<script src="xtra.js"></script>
+<script src="xtra2.js"></script>
+<script src="ins_pro5.js"></script>
+<script src="ins_pose.js"></script>
+<script src="xtra_pose.js"></script>
+<script>
+document.body.insertAdjacentHTML('afterbegin', ART.defs);
+const NAVY = '#1d2a4d', YEL = '#ffc83d';
+const $ = s => document.querySelector(s);
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), P = (t, a, d) => cl((t - a) / d);
+const eo = x => 1 - Math.pow(1 - x, 3), eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eb = x => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }, lerp = (a, b, k) => a + (b - a) * k;
+let ENV = [], CAPS = [], DUR = 56.4, META = {};
+const DEMO = location.hash === '#demo';
+
+/* backgrounds */
+const BGS = [[0, '#fde9d4', '#fff4e6'], [8.6, '#d3f0e2', '#effbf4'], [12.1, '#d6ebff', '#f1f8ff'], [20.8, '#fff0c4', '#fffaea'], [28.5, '#e6e0ff', '#f6f3ff'], [36.95, '#d3f0e2', '#effbf4'], [46.5, '#fde9d4', '#fff4e6']];
+BGS.forEach(([t, c1, c2], i) => { const d = document.createElement('div'); d.className = 'bg'; d.id = 'bg' + i; d.style.background = c1; d.innerHTML = `<div class="bgc" style="background:repeating-radial-gradient(circle,rgba(255,255,255,0) 0 72px,rgba(255,255,255,.3) 72px 144px),radial-gradient(circle,${c2} 0%,${c1} 60%,rgba(0,0,0,0) 72%)"></div>`; $('#bgs').append(d); });
+
+/* character timeline: [start, pose, centerX, height] */
+const PT = [[0, 'b0', 225, 930]];
+let cur = -1, curT = 0;
+function poseIdx(t) { let i = 0; PT.forEach((p, j) => { if (t >= p[0]) i = j; }); return i; }
+function applyPose(i) {
+  if (i === cur) return; cur = i; curT = PT[i][0];
+  const [, k, cx, H] = PT[i], m = META[k], sc = H / m.h, W = m.w * sc, ch = $('#char');
+  ch.style.width = W + 'px'; ch.style.height = H + 'px'; ch.style.left = (cx - W / 2) + 'px'; ch.style.top = (1215 - H) + 'px';
+  const b = $('#cbase'); b.src = `assets/own_${k}.png`; b.style.cssText = `left:0;top:0;width:${W}px;height:${H}px`;
+  const mo = $('#cmouth'); mo.style.cssText = `left:${m.x * sc}px;top:${m.y * sc}px;width:${m.mw * sc}px;height:${m.mh * sc}px;display:none`;
+  ch.dataset.k = k;
+}
+/* mouth: 0 closed, 1 half, 2 open */
+let lastS = 2, hold = 0;
+const E = f => ENV[Math.max(0, f)] || 0;
+function mouth(t) {
+  const k = $('#char').dataset.k, m = META[k], f = Math.round(t * 30), v = (E(f - 1) + E(f) * 2 + E(f + 1)) / 4;
+  const talking = E(f) > .06 || E(f + 2) > .06 || E(f - 2) > .06;
+  let s = !talking ? (m.rev ? 0 : 2) : v < .12 ? 0 : v < .32 ? 1 : 2;
+  if (s !== lastS && hold < 1) { s = lastS; hold++; } else { hold = 0; lastS = s; }
+  const mo = $('#cmouth');
+  if (m.rev) { if (s === 0) mo.style.display = 'none'; else { mo.style.display = 'block'; mo.src = `assets/own_${k}_${s === 1 ? 'o1' : 'o2'}.png`; } }
+  else { if (s === 2) mo.style.display = 'none'; else { mo.style.display = 'block'; mo.src = `assets/own_${k}_m${s === 0 ? 0 : 1}.png`; } }
+}
+
+
+const RT = [[0, 'wave', 'happy'], [1.44, 'stress', 'sad'], [6.13, 'shrug', 'sad'], [8.6, 'cheer', 'grin', 1], [10.1, 'point', 'happy'], [12.1, 'pointUp', 'happy'],
+  [15.6, 'present', 'happy'], [20.8, 'point', 'happy'], [24.0, 'explain', 'happy'], [28.5, 'pointUp', 'happy'], [33.6, 'thumbs', 'grin'], [36.95, 'present', 'happy'],
+  [41.45, 'explain', 'happy'], [46.5, 'hips', 'happy'], [49.0, 'cheer', 'grin', 1], [50.6, 'thumbs', 'grin'], [53.7, 'wave', 'happy']];
+
+/* ---- liveliness: talking gestures, breathing, sway, hop on each caption chunk ---- */
+function alivePose(pose, t, v) {
+  const talk = cl((v - .06) * 4), L = pose.L.slice(), R = pose.R.slice();
+  const hipL = Math.abs(L[0] + 44) < 6 && Math.abs(L[1] - 104) < 6;
+  R[1] += talk * 16 * Math.sin(t * 6.3 + 1) + 3 * Math.sin(t * 1.9); R[0] += talk * 8 * Math.sin(t * 3.1);
+  if (!hipL) { L[1] += talk * 13 * Math.sin(t * 5.7) + 3 * Math.sin(t * 2.1); L[0] += talk * 5 * Math.sin(t * 2.7 + 2); }
+  else L[1] += 2.5 * Math.sin(t * 2.1);
+  return { L, R };
+}
+function aliveBody(t, capsArr) {
+  let hop = 0; if (capsArr) for (const c of capsArr) { const d = t - c[0][0][1]; if (d >= -.05 && d < .3) { hop = Math.sin(P(d, -.05, .32) * Math.PI); break; } }
+  return { rot: 1.4 * Math.sin(t * 1.3), y: 5 * Math.sin(t * 2.6) - hop * 20 };
+}
+let rLast = 'closed', rHold = 0;
+function rigFrame(t) {
+  let i = 0; RT.forEach((r, j) => { if (t >= r[0]) i = j; });
+  const cur = RT[i], prev = RT[Math.max(0, i - 1)], k = i > 0 ? eio(P(t, cur[0], .35)) : 1;
+  const PN = n => STICK.POSES[n] || STICK.POSES.present; let pose = STICK.lerpPose(PN(prev[1]), PN(cur[1]), k);
+  const f = Math.round(t * 30), v = (E(f - 1) + E(f) * 2 + E(f + 1)) / 4;
+  let m = v < .09 ? 'closed' : v < .22 ? 'mid' : v < .42 ? (E(f) - E(f - 2) < -.05 ? 'o' : 'mid') : 'wide';
+  if (m !== rLast && rHold < 1) { m = rLast; rHold++; } else { rHold = 0; rLast = m; }
+  if (cur[1] === 'wave' && k >= 1) { const w = Math.sin((t - cur[0]) * 9) * 14; pose = { L: pose.L, R: [pose.R[0], pose.R[1] + w] }; }
+  if (!cur[3]) pose = alivePose(pose, t, v);
+  const blink = (t % 3.3) > 3.18 && !cur[3];
+  const jumping = cur[3] && t - cur[0] < 1.4;
+  const el = document.getElementById('rig');
+  el.innerHTML = STICK.draw(STICK.DESIGNS[0], { pose, mood: cur[2], mouth: m, blink, sweat: cur[2] === 'sad', jump: jumping });
+  const intro = eb(P(t, 0, .4)), hopK = Math.sin(P(t - cur[0], 0, .3) * Math.PI) * (i > 0 ? 1 : 0);
+  const jy = jumping ? Math.abs(Math.sin((t - cur[0]) * 6.5)) * 80 : 0;
+  const ab = jumping ? { rot: 0, y: 0 } : aliveBody(t, CAPS);
+  el.style.transform = `translate(0px, ${(1 - intro) * 90 - hopK * 18 - jy + ab.y}px) rotate(${ab.rot}deg) scale(${lerp(.85, 1, intro)})`;
+  el.style.opacity = cl(P(t, 0, .4) * 4);
+}
+
+
+/* ---- motion effects ---- */
+const CUTS2 = [8.6, 12.1, 20.8, 28.5, 36.95, 46.5, 49.0];
+function fxFrame(t) {
+  // swipe wipe across screen at each cut
+  const sw = document.getElementById('swipe'); let on = false;
+  CUTS2.forEach(c => { const k = (t - (c - .22)) / .44; if (k > 0 && k < 1) { on = true; sw.style.display = 'block'; sw.style.transform = `translateX(${lerp(-1700, 1700, eio(k))}px)`; } });
+  sw.style.display = 'none';
+  // radial burst lines + sparkles near events
+  let g = '';
+  const burst = (t0, cx, cy, col, n = 12, R0 = 120, R1 = 260) => { const k = P(t, t0, .45); if (k <= 0 || k >= 1) return; const e = eo(k);
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r0 = R0 + (R1 - R0) * e * .6, r1 = R0 + (R1 - R0) * e; g += `<path d="M${cx + Math.cos(a) * r0} ${cy + Math.sin(a) * r0} L${cx + Math.cos(a) * r1} ${cy + Math.sin(a) * r1}" stroke="${col}" stroke-width="${10 * (1 - k)}" stroke-linecap="round"/>`; } };
+  const spark = (t0, cx, cy, s = 1) => { const k = P(t, t0, .6); if (k <= 0 || k >= 1) return; const e = Math.sin(k * Math.PI) * s * 30;
+    g += `<path d="M${cx} ${cy - e} L${cx + e * .25} ${cy - e * .25} L${cx + e} ${cy} L${cx + e * .25} ${cy + e * .25} L${cx} ${cy + e} L${cx - e * .25} ${cy + e * .25} L${cx - e} ${cy} L${cx - e * .25} ${cy - e * .25} Z" fill="#ffc83d" stroke="#1d2130" stroke-width="3"/>`; };
+  burst(8.75, 740, 560, '#ffc83d', 14); burst(49.05, 740, 520, '#5b8cff', 14);
+  [[10.2, 950, 420], [17.95, 980, 760], [22.4, 700, 740], [33.7, 980, 650], [38.0, 960, 360], [43.8, 1000, 880], [52.6, 1000, 1080]].forEach(([a, x, y]) => { spark(a, x, y); spark(a + .15, x - 60, y + 50, .6); });
+  // speed lines on jumps (left of character)
+  [[8.6, 1.4], [49.0, 1.4]].forEach(([a, d]) => { if (t > a && t < a + d) { for (let i = 0; i < 5; i++) { const y = 700 + i * 90 + Math.sin(t * 20 + i) * 10; g += `<path d="M40 ${y} l0 ${40 + 30 * Math.abs(Math.sin(t * 12 + i))}" stroke="#1d2130" stroke-width="5" stroke-linecap="round" opacity=".5"/>`; } } });
+  document.getElementById('fxl').innerHTML = g;
+}
+
+/* icons (hand-drawn style svg) */
+const S = `stroke="${NAVY}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+const ICON = {
+  qr: `<rect x="10" y="10" width="30" height="30" ${S}/><rect x="60" y="10" width="30" height="30" ${S}/><rect x="10" y="60" width="30" height="30" ${S}/><rect x="20" y="20" width="10" height="10" fill="${NAVY}"/><rect x="70" y="20" width="10" height="10" fill="${NAVY}"/><rect x="20" y="70" width="10" height="10" fill="${NAVY}"/><path d="M60 60 h12 M84 60 v12 M60 78 v12 M72 84 h18" ${S}/>`,
+  menu: `<rect x="18" y="8" width="64" height="84" rx="8" ${S}/><path d="M32 30 h36 M32 50 h36 M32 70 h24" ${S}/>`,
+  phone: `<rect x="26" y="6" width="48" height="88" rx="10" ${S}/><path d="M44 82 h12" ${S}/><rect x="34" y="18" width="32" height="50" rx="4" fill="${YEL}"/>`,
+  chef: `<path d="M28 58 Q8 40 26 26 Q32 6 50 12 Q68 6 74 26 Q92 40 72 58 Z" ${S} fill="#fff"/><rect x="30" y="58" width="40" height="26" rx="4" ${S}/>`,
+  bell: `<path d="M18 74 Q22 34 50 30 Q78 34 82 74 Z" fill="${YEL}" ${S.replace('fill="none"', '')}/><path d="M10 78 h80 M50 30 v-10" ${S}/><circle cx="50" cy="16" r="5" fill="${NAVY}"/>`,
+  table: `<path d="M10 40 h80 M22 40 v46 M78 40 v46 M10 40 l10 -14 h60 l10 14" ${S}/>`,
+  receipt: `<path d="M24 8 h52 v84 l-9 -7 l-9 7 l-8 -7 l-9 7 l-8 -7 l-9 7 Z" ${S} fill="#fff"/><path d="M36 30 h28 M36 46 h28 M36 62 h18" ${S}/>`,
+  users: `<circle cx="36" cy="34" r="12" ${S}/><circle cx="66" cy="34" r="12" ${S}/><path d="M14 80 Q36 52 58 80 M48 80 Q66 56 88 80" ${S}/>`,
+  chart: `<path d="M12 88 h78" ${S}/><rect x="20" y="56" width="14" height="30" fill="${NAVY}"/><rect x="44" y="40" width="14" height="46" fill="${NAVY}"/><rect x="68" y="22" width="14" height="64" fill="${YEL}" stroke="${NAVY}" stroke-width="5"/><path d="M14 46 L40 28 L60 36 L88 12" ${S} stroke="#e5484d"/>`,
+  clock: `<circle cx="50" cy="50" r="38" ${S}/><path d="M50 26 v26 l16 10" ${S}/>`,
+  paper: `<path d="M26 8 h36 l14 14 v70 h-50 Z" ${S} fill="#fff"/><path d="M36 40 h30 M36 56 h30 M36 72 h20" ${S}/>`,
+  x: `<path d="M24 24 L76 76 M76 24 L24 76" stroke="#e5484d" stroke-width="12" stroke-linecap="round"/>`,
+  check: `<circle cx="50" cy="50" r="40" fill="#5fcf86" ${S.replace('fill="none"', '')}/><path d="M30 52 l14 14 l26 -30" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+  tablet: `<rect x="10" y="18" width="80" height="62" rx="8" ${S}/><rect x="20" y="28" width="26" height="18" fill="${YEL}"/><rect x="54" y="28" width="26" height="18" fill="${YEL}"/><rect x="20" y="52" width="26" height="18" fill="${YEL}"/>`,
+  laptop: `<rect x="18" y="18" width="64" height="44" rx="5" ${S}/><path d="M6 76 h88 l-8 -12 h-72 Z" ${S}/>`,
+  gear: `<circle cx="50" cy="50" r="14" ${S}/><path d="M50 10 v14 M50 76 v14 M10 50 h14 M76 50 h14 M22 22 l10 10 M68 68 l10 10 M78 22 l-10 10 M22 78 l10 -10" ${S}/>`,
+  noapp: `<rect x="28" y="10" width="44" height="80" rx="10" ${S}/><path d="M50 34 v26 M40 50 l10 10 l10 -10" ${S}/><path d="M12 12 L88 88" stroke="#e5484d" stroke-width="12" stroke-linecap="round"/>`,
+  restaurant: `<path d="M14 40 h72 l-6 -20 h-60 Z" fill="${YEL}" ${S.replace('fill="none"', '')}/><rect x="20" y="40" width="60" height="46" ${S}/><rect x="42" y="58" width="16" height="28" ${S}/>`,
+  pos: `<rect x="14" y="14" width="72" height="54" rx="8" ${S}/><path d="M30 86 h40 M50 68 v18" ${S}/><path d="M30 46 Q50 22 70 46 Z" fill="${YEL}" ${S.replace('fill="none"', '')}/>`,
+};
+const IT = {};
+function add(id, html, x, y, w, h, cls = '') { const d = document.createElement('div'); d.className = 'it ' + cls; d.id = id; d.style.cssText += `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; d.innerHTML = html; $('#items').append(d); IT[id] = d; return d; }
+document.body.insertAdjacentHTML('afterbegin', HD.defs);
+const icon = (id, name, x, y, s = 130) => add(id, HD.icon(name), x, y, s, s);
+const card = (id, src, x, y, w, h) => add(id, `<img src="assets/${src}" style="width:100%;height:100%;object-fit:contain">`, x, y, w, h);
+const bub = (id, txt, x, y, w, rtl = 0) => add(id, `<div class="bubble" style="${rtl ? 'direction:rtl' : ''}">${txt}</div>`, x, y, w, 90);
+
+// ---- items (right side x 430..1060, y 300..1200) ----
+const pp = (id, o, x, y, w = 170) => { const W = w * 1.3; return add(id, person(o), x - .15 * w, y - .3 * w * 1.9, W, W * 380 / 200); };
+card('restaurant', 'restaurant.png', 450, 380, 600, 720);
+pp('c_wave', { pose: 'wave' }, 830, 760, 150);
+// problem
+pp('pr_cust1', { pose: 'angry', mood: 'sad', angryBrows: true }, 460, 720, 150);
+pp('pr_cust2', { pose: 'shrug', mood: 'sad' }, 640, 720, 150);
+pp('pr_waiter', { pose: 'stressed', mood: 'sad', sweat: true, apron: true }, 820, 690, 170);
+add('pr_b1', `<div class="bubble" style="font-size:38px">⏳ ...!</div>`, 440, 520, 190, 80);
+add('pr_b2', `<div class="bubble" style="font-size:38px">🍔 ?</div>`, 640, 520, 160, 80);
+icon('p_paper', 'paper', 470, 340, 120); icon('p_table', 'table', 620, 340, 120); icon('p_chef', 'hourglass', 770, 340, 120); icon('p_clock', 'clock', 920, 340, 120);
+icon('x1', 'x', 500, 370, 70); icon('x2', 'x', 650, 370, 70); icon('x3', 'x', 800, 370, 70); icon('x4', 'x', 950, 370, 70);
+card('pile', 'prop_pile.png', 470, 500, 420, 290);
+pp('pr_tired', { pose: 'stressed', mood: 'sad', sweat: true, apron: true }, 870, 760, 160);
+// logo moment
+pp('h1', { pose: 'happy', mood: 'grin' }, 470, 830, 140); pp('h2', { pose: 'happy', mood: 'grin', apron: true }, 640, 830, 140); pp('h3', { pose: 'happy', mood: 'grin', hat: true }, 810, 830, 140);
+// QR
+// --- dedicated shot: customer scanning the table QR ---
+(function () {
+  let qr = ''; const R = (z => () => (z = (z * 9301 + 49297) % 233280) / 233280)(11);
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) { const c = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5); if (c ? ((x % 6 === 0 || x % 6 === 2 || y % 6 === 0 || y % 6 === 2) || (x % 6 === 1 && y % 6 === 1)) : R() > .5) qr += `<rect x="${x * 9}" y="${y * 9}" width="9" height="9" fill="#1d2130"/>`; }
+  const K = `stroke="#1d2130" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"`;
+  add('scanShot', `<svg viewBox="0 0 620 820" style="width:100%;height:100%" overflow="visible"><g filter="url(#boil)">
+    <ellipse cx="330" cy="790" rx="280" ry="16" fill="#000" opacity=".08"/>
+    <!-- chair -->
+    <rect x="40" y="330" width="26" height="190" rx="8" fill="#c98b5a" ${K}/>
+    <path d="M36 520 L210 520 L210 546 L36 546 Z" fill="#c98b5a" ${K}/><path d="M36 520 L210 520 L210 546 L36 546 Z" fill="url(#hBrown)"/>
+    <path d="M50 546 L44 780 M198 546 L204 780" ${K}/>
+    <!-- customer -->
+    <path d="M120 516 L250 520 L252 780 M120 516 L232 532 L230 780" fill="none" ${K}/>
+    <path d="M232 780 l26 0 M252 780 l26 0" stroke="#1d2130" stroke-width="9" stroke-linecap="round"/>
+    <path d="M124 330 L120 516" ${K}/>
+    <path d="M92 352 Q100 330 124 326 Q148 330 156 352 L162 500 L86 500 Z" fill="#9fc0ff" ${K}/><path d="M92 352 Q100 330 124 326 Q148 330 156 352 L162 500 L86 500 Z" fill="url(#hBlue)" opacity=".5"/>
+    <path d="M100 360 L80 440 L104 486" fill="none" ${K}/><circle cx="104" cy="486" r="11" fill="#fff" ${K}/>
+    <path d="M150 362 L226 390 L300 372" fill="none" ${K}/><circle cx="300" cy="372" r="11" fill="#fff" ${K}/>
+    <circle cx="124" cy="262" r="56" fill="#fff" ${K}/>
+    <path d="M78 246 Q74 200 124 196 Q176 198 172 244 Q160 226 124 226 Q92 226 78 246 Z" fill="#3b2a20" ${K}/>
+    <circle cx="140" cy="262" r="6" fill="#1d2130"/><circle cx="160" cy="262" r="6" fill="#1d2130"/>
+    <path d="M140 286 Q152 296 166 284" fill="none" ${K} stroke-width="5"/>
+    <!-- phone in hand, tilted toward QR -->
+    <g transform="translate(300 330) rotate(18)">
+      <rect x="-30" y="-56" width="60" height="104" rx="10" fill="#fff" ${K}/>
+      <g id="scScreenA"><rect x="-21" y="-42" width="42" height="74" rx="4" fill="#e8f1ff"/><path d="M-14 -34 h8 M-14 -34 v8 M14 -34 h-8 M14 -34 v8 M-14 24 h8 M-14 24 v-8 M14 24 h-8 M14 24 v-8" stroke="#5b8cff" stroke-width="4" stroke-linecap="round"/></g>
+      <g id="scScreenB" opacity="0"><rect x="-21" y="-42" width="42" height="74" rx="4" fill="#fff7e0"/><text x="0" y="-26" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="12" fill="#1d2130">MENU</text>
+        <rect x="-16" y="-18" width="14" height="12" rx="2" fill="#ffc83d"/><rect x="2" y="-18" width="14" height="12" rx="2" fill="#ff9a7a"/><rect x="-16" y="0" width="14" height="12" rx="2" fill="#9fe0a8"/><rect x="2" y="0" width="14" height="12" rx="2" fill="#9fc0ff"/>
+        <rect x="-16" y="17" width="32" height="10" rx="5" fill="#2f8a4b"/></g>
+    </g>
+    <!-- scan beam -->
+    <path id="scBeam" d="M318 390 L420 488 L470 488 Z" fill="#38bdf8" opacity=".35"/>
+    <!-- table -->
+    <path d="M250 560 L600 560 L590 590 L260 590 Z" fill="#c98b5a" ${K}/><path d="M250 560 L600 560 L590 590 L260 590 Z" fill="url(#hBrown)"/>
+    <path d="M300 590 L300 780 M550 590 L550 780" ${K}/>
+    <!-- QR stand -->
+    <path d="M396 556 L420 440 L520 440 L544 556 Z" fill="#fff" ${K}/>
+    <g transform="translate(430 458)">${qr}</g>
+    <text x="470" y="546" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="18" fill="#1d2130">SCAN ME</text>
+    <rect id="scLine" x="428" y="458" width="84" height="5" rx="2" fill="#38bdf8"/>
+    <!-- coffee cup -->
+    <path d="M560 556 L564 520 L596 520 L592 556 Z" fill="#fff" ${K}/><path d="M596 528 q16 2 10 16 q-4 6 -12 6" fill="none" ${K} stroke-width="5"/>
+  </g></svg>`, 440, 340, 620, 820);
+})();
+card('qtable', 'prop_table.png', 450, 360, 600, 380);
+pp('q_cust', { pose: 'browse', item: 'play', sit: true }, 470, 790, 190);
+add('q_table', HD.icon('table'), 650, 925, 230, 230);
+icon('q1', 'qr', 900, 780, 130);
+(function () {
+  let qr = ''; const R = (z => () => (z = (z * 9301 + 49297) % 233280) / 233280)(5);
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) { const c = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5); if (c ? ((x % 6 === 0 || x % 6 === 2 || y % 6 === 0 || y % 6 === 2) || (x % 6 === 1 && y % 6 === 1)) : R() > .5) qr += `<rect x="${x * 10}" y="${y * 10}" width="10" height="10" fill="#1b1f2e"/>`; }
+  add('qscan', `<svg viewBox="0 0 600 330" style="width:100%;height:100%" overflow="visible"><g filter="url(#boil)">
+    <g transform="rotate(-8 130 165)">${HD.sh('rect', 'x="50" y="10" width="160" height="300" rx="26"', 'blue', 6)}
+      <rect x="66" y="40" width="128" height="230" rx="8" fill="#fff" stroke="#1b1f2e" stroke-width="4"/>
+      <path d="M86 70 h-10 v10 M174 70 h10 v10 M86 240 h-10 v-10 M174 240 h10 v-10" fill="none" stroke="#e0a800" stroke-width="6" stroke-linecap="round"/>
+      <g transform="translate(85 110)">${qr}</g><path d="M80 155 H180" stroke="#e5484d" stroke-width="5"/>
+      <path d="M115 22 h30" stroke="#1b1f2e" stroke-width="5" stroke-linecap="round"/><circle cx="130" cy="290" r="9" fill="#fff" stroke="#1b1f2e" stroke-width="4"/></g>
+    <path d="M250 140 Q290 100 330 130" fill="none" stroke="#ffc83d" stroke-width="12" stroke-linecap="round"/><path d="M310 108 L334 132 L304 140" fill="none" stroke="#ffc83d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    </g><image href="assets/prop_menuphone.png" x="372" y="0" width="228" height="318"/></svg>`, 450, 360, 600, 330);
+})();
+icon('q2', 'menu', 700, 800, 130); icon('q3', 'check', 870, 800, 130);
+icon('noapp', 'noapp', 880, 980, 140);
+bub('sent', '✓ Order sent!', 660, 720, 340);
+// kitchen
+const badge = (n, txt) => `<div style="display:flex;align-items:center;gap:10px;direction:rtl;white-space:nowrap"><div style="width:52px;height:52px;border-radius:50%;background:#ffc83d;border:5px solid #1b1f2e;display:flex;align-items:center;justify-content:center;font-weight:1000;font-size:32px">${n}</div><div class="bubble" style="font-size:32px;padding:4px 18px">${txt}</div></div>`;
+icon('k_phone', 'phone', 470, 400, 150);
+add('k_s1', badge(1, 'الكليان كيطلب'), 440, 320, 300, 60);
+pp('k_waiter', { pose: 'tablet', item: 'tablet', apron: true }, 820, 410, 150);
+add('k_s2', badge(2, 'النادل كيقبل'), 760, 320, 300, 60);
+add('k_new', `<div class="bubble" style="font-size:30px;background:#ffc83d">🔔 New order</div>`, 610, 560, 250, 70);
+add('k_acc', `<div class="bubble" style="font-size:30px;background:#5fcf86;color:#fff">✓ Accept</div>`, 640, 560, 200, 70);
+card('kitchen', 'prop_kitchen.png', 540, 760, 400, 300);
+add('k_s3', badge(3, 'المطبخ كيوجد'), 540, 700, 300, 60);
+pp('k_chef', { pose: 'thumbs', hat: true, mood: 'grin' }, 920, 860, 130);
+icon('k_bell', 'bell', 450, 900, 100);
+add('kline', `<svg viewBox="0 0 1080 1920" style="width:100%;height:100%" overflow="visible"><g filter="url(#boil)">
+  <path id="kpath" d="M630 470 Q720 420 810 470" fill="none" stroke="#1b1f2e" stroke-width="7" stroke-dasharray="18 14" stroke-linecap="round"/><path id="kh1" d="M790 448 L814 472 L784 480" fill="none" stroke="#1b1f2e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="kpath2" d="M880 700 Q860 760 820 790" fill="none" stroke="#1b1f2e" stroke-width="7" stroke-dasharray="18 14" stroke-linecap="round"/><path id="kh2" d="M822 764 L816 794 L846 794" fill="none" stroke="#1b1f2e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle id="kdot" r="15" fill="#ffc83d" stroke="#1b1f2e" stroke-width="5"/><circle id="kdot2" r="15" fill="#ffc83d" stroke="#1b1f2e" stroke-width="5"/></g></svg>`, 0, 0, 1080, 1920);
+IT.kline.style.transformOrigin = '0 0';
+// waiter
+const TB = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'];
+TB.forEach((n, i) => add('t' + i, HD.table(n), 460 + (i % 3) * 200, 330 + Math.floor(i / 3) * 150, 170, 138));
+pp('w_waiter', { pose: 'tablet', item: 'tablet', apron: true }, 460, 660, 190);
+card('w_receipt', 'prop_receipt.png', 700, 640, 300, 240);
+pp('w_cust', { pose: 'thumbs', item: 'cash' }, 880, 820, 150);
+// dashboard
+add('rev', HD.growth(), 470, 300, 420, 500);
+icon('d_chart', 'laptop', 900, 380, 130); icon('d_menu', 'menu', 900, 540, 120);
+icon('d_users', 'users', 480, 830, 120); icon('d_gear', 'gear', 630, 830, 120); icon('d_stock', 'tablet', 780, 830, 120);
+bub('all', '📱 تطبيق كتشوف فيه كلشي', 450, 990, 580, 1);
+pp('d_rel', { pose: 'thumbs', mood: 'grin', shirt: '#9fc0ff' }, 880, 820, 150);
+// converge
+const ALL = ['qr', 'pos', 'chef', 'table', 'users', 'chart', 'receipt', 'phone'];
+ALL.forEach((n, i) => icon('a' + i, n, 0, 0, 130));
+// final
+add('logo', `<svg viewBox="0 0 520 360" style="width:100%;height:100%" overflow="visible"><g filter="url(#boil)">
+  <path id="lg1" d="M150 120 Q260 10 370 120 Z" fill="none" stroke="${NAVY}" stroke-width="10" stroke-linejoin="round"/>
+  <path id="lg1f" d="M150 120 Q260 10 370 120 Z" fill="${YEL}" opacity="0"/>
+  <circle id="lg2" cx="260" cy="48" r="13" fill="${YEL}" stroke="${NAVY}" stroke-width="8"/>
+  <path id="lg3" d="M120 126 L400 126" stroke="${NAVY}" stroke-width="12" stroke-linecap="round"/>
+  <text id="lgt" x="260" y="258" text-anchor="middle" font-family="Cairo" font-weight="1000" font-size="150" fill="${NAVY}" letter-spacing="6">POS</text>
+  <path id="lg5" d="M90 300 Q260 278 430 296" fill="none" stroke="${YEL}" stroke-width="14" stroke-linecap="round"/>
+  <text id="lgb" x="260" y="352" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="42" fill="#5b6c96" letter-spacing="8">by KOPRAX</text></g></svg>`, 490, 330, 520, 360);
+add('tag', `<div style="text-align:center;font-weight:900;font-size:56px;color:${NAVY};direction:ltr;line-height:1.2">Your Restaurant,<br>One System.</div>`, 450, 730, 600, 150);
+const FEAT = ['📱 QR Menu', '🍳 Kitchen', '🧾 Waiter', '📊 Dashboard'];
+FEAT.forEach((f, i) => add('f' + i, `<div class="bubble" style="font-size:36px">${f}</div>`, 460 + (i % 2) * 300, 900 + Math.floor(i / 2) * 100, 290, 80));
+add('wa', `<div style="width:100%;height:100%;border-radius:60px;background:#25d366;border:6px solid ${NAVY};box-shadow:7px 7px 0 ${NAVY};display:flex;align-items:center;justify-content:center;gap:14px;font-weight:900;font-size:40px;color:#fff;white-space:nowrap;direction:rtl"><svg viewBox="0 0 24 24" style="width:48px;height:48px;flex:none"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>راسلنا فالواتساب</div>`, 470, 1110, 560, 110);
+const CONF = []; const cc = ['#ffd25a', '#5b8cff', '#ff7a7a', '#5fcf86', '#b28bff'];
+for (let i = 0; i < 50; i++) { const d = document.createElement('div'); d.className = 'conf'; d.style.background = cc[i % 5]; $('#confs').append(d); CONF.push({ el: d, a: -Math.PI / 2 + (Math.random() - .5) * 2.6, v: 800 + Math.random() * 700, r: Math.random() * 720, s: .6 + Math.random() * .7 }); }
+function confetti(t, ox, oy) { CONF.forEach(c => { if (t < 0 || t > 1.8) return; c.el.style.display = 'block'; const x = ox + Math.cos(c.a) * c.v * t, y = oy + Math.sin(c.a) * c.v * t + 1300 * t * t; c.el.style.transform = `translate(${x}px,${y}px) rotate(${c.r * t}deg) scale(${c.s})`; c.el.style.opacity = 1 - P(t, 1.2, .6); }); }
+
+function pop(id, t, a, d = .3, o = {}) {
+  const el = IT[id], k = P(t, a, d); if (k <= 0) return; el.style.display = 'block';
+  const e = eb(k), sq = Math.sin(k * Math.PI) * .14;
+  el.style.transform = `translate(${(o.x || 0) * (1 - e)}px,${(o.y ?? 50) * (1 - e)}px) scale(${lerp(o.s ?? .2, 1, e) * (1 + sq)},${lerp(o.s ?? .2, 1, e) * (1 - sq)}) rotate(${(o.r ?? 10) * (1 - e)}deg)`; el.style.opacity = cl(k * 4);
+}
+function out(id, t, a, d = .18) { const el = IT[id]; if (el.style.display !== 'block') return; const k = P(t, a, d); if (k <= 0) return; el.style.opacity = 1 - k; el.style.transform = `scale(${1 - .4 * k})`; if (k >= 1) el.style.display = 'none'; }
+const bob = (id, t, a = 6, s = 2.2) => { IT[id].style.translate = `0 ${Math.sin(t * s + id.length) * a}px`; };
+const hop = (id, t, a = 14, s = 7) => { IT[id].style.translate = `0 ${-Math.abs(Math.sin(t * s + id.length)) * a}px`; };
+const wob = (id, t, a = 4, s = 5) => { IT[id].style.rotate = `${Math.sin(t * s + id.length) * a}deg`; };
+function walk(id, t, a, from, d = .5) { const el = IT[id], k = P(t, a, d); if (k <= 0) return; el.style.display = 'block'; el.style.opacity = 1; el.style.transform = `translateX(${from * (1 - eo(k))}px)`; el.style.translate = `0 ${-Math.abs(Math.sin(t * 16)) * 8 * (k < 1 ? 1 : 0)}px`; }
+function seq(ids, t, a, gap = .09, o) { ids.forEach((id, i) => { pop(id, t, a + i * gap, .28, o); bob(id, t, 5); }); }
+function drawLogo(t, a, x, y, sc) {
+  const lg = IT.logo; if (t < a) return; lg.style.display = 'block'; lg.style.opacity = 1; lg.style.left = x + 'px'; lg.style.top = y + 'px';
+  lg.style.transform = `scale(${lerp(.4, 1, eb(P(t, a, .35))) * sc})`;
+  const d = (id, st, dur) => { const p = document.getElementById(id); const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L * (1 - eio(P(t, st, dur))); };
+  d('lg1', a + .05, .35); d('lg3', a + .3, .2); d('lg5', a + .8, .3);
+  document.getElementById('lg1f').setAttribute('opacity', P(t, a + .35, .2)); document.getElementById('lg2').style.opacity = P(t, a + .3, .1);
+  document.getElementById('lgt').style.clipPath = `inset(0 ${(1 - eo(P(t, a + .4, .4))) * 100}% 0 0)`;
+  document.getElementById('lgb').style.opacity = P(t, a + .9, .3);
+}
+function scene(t) {
+  if (t < 1.4) { pop('restaurant', t, .2, .3, { y: 80 }); bob('restaurant', t, 3, 1.6); }
+  else if (t < 6.1) {
+    seq(['p_paper', 'p_table', 'p_chef', 'p_clock'], t, 2.2, .45);
+    ['x1', 'x2', 'x3', 'x4'].forEach((id, i) => pop(id, t, 2.5 + i * .45, .2, { s: .1, r: 0 }));
+    walk('pr_cust1', t, 1.5, 300, .4); if (t > 1.9) wob('pr_cust1', t, 3, 8);
+    walk('pr_cust2', t, 1.65, 300, .4); if (t > 2.05) wob('pr_cust2', t, 3, 6);
+    pop('pr_waiter', t, 1.8, .28); if (t > 2.1) { hop('pr_waiter', t, 10, 9); wob('pr_waiter', t, 5, 9); }
+    pop('pr_b1', t, 3.0, .25, { y: 20 }); bob('pr_b1', t, 4, 3); pop('pr_b2', t, 3.4, .25, { y: 20 }); bob('pr_b2', t, 4, 3);
+  }
+  else if (t < 8.6) { pop('pile', t, 6.15, .3, { y: 90 }); IT.pile && t > 6.15 && wob('pile', t, 1.5, 9); pop('pr_tired', t, 6.35, .28); if (t > 6.6) wob('pr_tired', t, 4, 7); }
+  else if (t < 12.1) { drawLogo(t, 8.75, 490, 360, .95); confetti(t - 8.8, 760, 600); ['h1', 'h2', 'h3'].forEach((id, i) => { pop(id, t, 9.1 + i * .12, .28); if (t > 9.4) hop(id, t, 26, 8); }); if (t > 11.85) IT.logo.style.opacity = 1 - P(t, 11.85, .2); }
+  else if (t < 20.8) {
+    if (t < 15.6) { pop('scanShot', t, 12.2, .35, { y: 60, s: .6 });
+      const sc = t - 12.2, beamOn = sc > .9 && sc < 2.9;
+      document.getElementById('scBeam').setAttribute('opacity', beamOn ? .25 + .2 * Math.abs(Math.sin(sc * 9)) : 0);
+      document.getElementById('scLine').setAttribute('y', 458 + (Math.sin(sc * 5) * .5 + .5) * 76); document.getElementById('scLine').setAttribute('opacity', beamOn ? 1 : 0);
+      const done = sc > 2.9; document.getElementById('scScreenA').setAttribute('opacity', done ? 0 : 1); document.getElementById('scScreenB').setAttribute('opacity', done ? 1 : 0);
+      IT.q3.style.left = '905px'; IT.q3.style.top = '590px'; pop('q3', t, 15.15, .28); }
+    else { pop('qscan', t, 15.65, .3, { y: 70 }); bob('qscan', t, 4); IT.q_cust.style.display = 'block'; IT.q_cust.style.opacity = 1; IT.q_table.style.display = 'block'; IT.q_table.style.opacity = 1;
+      if (t < 17.8) { pop('q2', t, 15.9, .28); bob('q2', t); } else { pop('q3', t, 17.85, .28); bob('q3', t); }
+      pop('sent', t, 17.95, .28, { y: 30, s: .3 }); if (t > 19.1) out('sent', t, 19.1); pop('noapp', t, 19.2, .3, { s: .1 }); bob('noapp', t, 6); }
+  }
+  else if (t < 28.5) {
+    const L = IT.kline; L.style.display = 'block'; L.style.transform = 'none'; L.style.opacity = 1;
+    const dot = (pid, did, hid, a0, d) => { const p = document.getElementById(pid), len = p.getTotalLength(), kk = P(t, a0, d); p.style.strokeDasharray = `18 14`; p.style.clipPath = ''; p.style.opacity = t > a0 ? 1 : 0; document.getElementById(hid).style.opacity = kk >= 1 ? 1 : 0; const pt = p.getPointAtLength(len * kk), dt = document.getElementById(did); dt.setAttribute('cx', pt.x); dt.setAttribute('cy', pt.y); dt.style.opacity = kk > 0 && kk < 1 ? 1 : 0; };
+    pop('k_s1', t, 21.0, .28, { y: 20 }); pop('k_phone', t, 21.1, .3); bob('k_phone', t, 4);
+    dot('kpath', 'kdot', 'kh1', 21.7, .6);
+    pop('k_s2', t, 22.2, .28, { y: 20 }); pop('k_waiter', t, 22.3, .3); bob('k_waiter', t, 3, 3);
+    pop('k_new', t, 22.6, .25, { y: 20 }); if (t > 23.4) out('k_new', t, 23.4);
+    pop('k_acc', t, 23.6, .28, { s: .3 });
+    dot('kpath2', 'kdot2', 'kh2', 24.2, .6);
+    pop('k_s3', t, 24.8, .28, { y: 20 }); pop('kitchen', t, 24.9, .35, { y: 60 }); if (t > 24.9) bob('kitchen', t, 4);
+    pop('k_bell', t, 25.3, .25, { s: .1 }); if (t > 25.3) IT.k_bell.style.rotate = `${Math.sin(t * 22) * 12 * Math.max(0, 1 - (t - 25.3))}deg`;
+    // chef already in kitchen drawing
+  }
+  else if (t < 36.95) {
+    TB.forEach((n, i) => { pop('t' + i, t, 28.7 + i * .08, .25); bob('t' + i, t, 4); });
+    if (t > 31.95) { const k = Math.sin(P(t, 31.95, .3) * Math.PI); IT.t1.firstChild.style.background = YEL; IT.t1.style.scale = 1 + .15 * k; }
+    pop('w_waiter', t, 29.3, .3); if (t > 29.6) bob('w_waiter', t, 4, 3);
+    pop('w_receipt', t, 33.7, .3, { y: -60, r: -14 }); wob('w_receipt', t, 2, 2);
+    walk('w_cust', t, 34.3, 300, .4); if (t > 34.7) hop('w_cust', t, 10, 6);
+  }
+  else if (t < 46.5) {
+    pop('rev', t, 37.1, .3, { y: 40, s: .8 });
+    [0, 1, 2, 3].forEach(i => { const g = document.getElementById('gc_b' + i); if (g) g.style.transform = `scaleY(${eb(P(t, 37.4 + i * .22, .45))})`; });
+    const ar = document.getElementById('gc_arrow'); if (ar) { const L = ar.getTotalLength(), k = eio(P(t, 38.4, .9)); ar.style.strokeDasharray = L; ar.style.strokeDashoffset = L * (1 - k); document.getElementById('gc_head').style.opacity = k >= 1 ? 1 : 0; }
+    const rk = document.getElementById('gc_rocket'); if (rk) { const k = eo(P(t, 39.2, .8)), fl = Math.sin(t * 3) * 6; rk.setAttribute('transform', `translate(${lerp(360, 470, k)} ${lerp(200, 60, k) + fl}) rotate(45)`); rk.style.opacity = k > 0 ? 1 : 0; }
+    seq(['d_chart', 'd_menu'], t, 38.0, .2);
+    if (t > 41.45) { seq(['d_users', 'd_gear', 'd_stock'], t, 41.55, .15); pop('all', t, 43.8, .3, { y: 30, s: .3 }); bob('all', t, 4); }
+  }
+  else if (t < 49.0) {
+    const n = ALL.length;
+    ALL.forEach((nm, i) => { const el = IT['a' + i], ang = i / n * Math.PI * 2 - Math.PI / 2; const kIn = eb(P(t, 46.6 + i * .06, .3)), kC = eio(P(t, 48.2, .5));
+      el.style.display = 'block'; el.style.opacity = cl(kIn * 3) * (1 - P(t, 48.6, .15));
+      const cx = 745 + Math.cos(ang) * 250 * (1 - kC), cy = 700 + Math.sin(ang) * 330 * (1 - kC);
+      el.style.left = (cx - 65) + 'px'; el.style.top = (cy - 65) + 'px'; el.style.transform = `scale(${lerp(.2, 1, kIn) * (1 - .7 * kC)}) rotate(${Math.sin(t * 4 + i) * 6}deg)`; });
+  }
+  else {
+    drawLogo(t, 49.0, 490, 330, .95); if (t > 50) IT.logo.style.translate = `0 ${Math.sin(t * 2) * 5}px`;
+    confetti(t - 49.05, 750, 560);
+    pop('tag', t, 49.9, .3, { y: 30, s: .4 });
+    FEAT.forEach((f, i) => { pop('f' + i, t, 50.9 + i * .15, .28); bob('f' + i, t, 4); });
+    pop('wa', t, 52.6, .35, { y: 60, s: .3 }); if (t > 53) IT.wa.style.scale = 1 + .05 * Math.sin((t - 53) * 6);
+  }
+}
+
+/* headline */
+const HEADS = [[0.3, 8.4, ['Running', 'a', 'Restaurant?'], [2]], [12.2, 20.6, ['Scan.', 'Choose.', 'Order.'], [0, 1, 2], [12.3, 15.7, 16.9]], [21.0, 28.3, ['Smart', 'Kitchen'], [0, 1]], [28.6, 36.8, ['Tables.', 'Orders.', 'Staff.'], [0, 1, 2], [28.6, 31.9, 33.6]], [37.1, 46.3, ['See', 'Everything'], [1]]];
+let hi = -1;
+function heads(t) {
+  const i = HEADS.findIndex(h => t >= h[0] && t < h[1]); const el = $('#head');
+  if (i !== hi) { hi = i; el.innerHTML = i < 0 ? '' : HEADS[i][2].map((w, j) => `<span class="${HEADS[i][3].includes(j) ? 'h' : ''}">${w}</span>`).join(' '); }
+  if (i < 0) return; const h = HEADS[i];
+  [...el.children].forEach((s, j) => { const st = h[4] ? h[4][j] : h[0] + j * .1; const k = P(t, st, .25), e = eb(k); s.style.opacity = cl(k * 4); s.style.transform = `translateY(${(1 - e) * -40}px) scale(${lerp(.3, 1, e)}) rotate(${(j % 2 ? 1 : -1) * 1.5}deg)`; s.style.setProperty('--k', eo(P(t, st + .12, .25))); });
+  el.style.opacity = t > h[1] - .18 ? 1 - P(t, h[1] - .18, .18) : 1;
+}
+let ci = -1;
+const NEG = ['كتضيع', 'صعوبة', 'كتضيع،'];
+function caps(t) {
+  const cap = $('#cap'); const i = CAPS.findIndex(c => t >= c[1] && t < c[2]);
+  if (i !== ci) { ci = i; cap.innerHTML = i < 0 ? '' : CAPS[i][0].map(w => `<span class="w${NEG.includes(w[0]) ? ' neg' : ''}">${w[0]}</span>`).join(' '); }
+  if (i < 0) return;
+  let curW = -1; CAPS[i][0].forEach((w, j) => { if (t >= w[1] - .05) curW = j; });
+  [...cap.children].forEach((el, j) => { const w = CAPS[i][0][j], k = P(t, w[1] - .05, .16), e = eb(k);
+    el.style.opacity = cl(k * 3); el.style.transform = `translateY(${(1 - e) * 22}px) scale(${lerp(.7, 1, e)})`;
+    const on = j === curW; el.style.setProperty('--b', on ? 1 : 0); el.style.setProperty('--bs', on ? lerp(.6, 1, eb(P(t, w[1] - .05, .2))) : 1); });
+}
+const gc = $('#grain').getContext('2d'), gim = gc.createImageData(270, 480);
+function grain(f) { let s = f * 9301 + 7; const d = gim.data; for (let i = 0; i < d.length; i += 4) { s = (s * 16807) % 2147483647; const v = s % 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } gc.putImageData(gim, 0, 0); }
+
+window.baseSeek = function (t) {
+  document.getElementById('boilT').setAttribute('seed', 1 + Math.floor(t * 8) % 4);
+  Object.values(IT).forEach(e => { e.style.display = 'none'; e.style.translate = ''; e.style.rotate = ''; e.style.scale = ''; });
+  CONF.forEach(c => c.el.style.display = 'none');
+  scene(t);
+  rigFrame(t); fxFrame(t);
+  // backgrounds
+  BGS.forEach(([a], i) => { const el = document.getElementById('bg' + i); el.style.clipPath = 'none'; el.style.opacity = i === 0 ? 1 : eio(P(t, a - .1, .35)); });
+  let lc = 0; BGS.forEach(([a]) => { if (t >= a) lc = a; });
+  const punch = 1 - P(t - lc, 0, .25);
+  const sl = lc > 0 ? eo(P(t, lc, .45)) : 1, fo = lc > 0 ? 1 - P(t, lc - .18, .18) : 1;
+  $('#world').style.transform = `translate(${(1 - sl) * -90 + Math.sin(t * .35) * 6}px, ${Math.cos(t * .3) * 5}px) scale(${1.015 + .01 * Math.sin(t * .4)})`;
+  $('#world').style.opacity = t < lc + .02 ? 1 : cl(.15 + sl * 1.2);
+  const nextC = BGS.map(b => b[0]).find(c => c > t); $('#world').style.filter = nextC && nextC - t < .18 ? `opacity(${(nextC - t) / .18})` : '';
+  heads(t); caps(t); grain(Math.floor(t * 12));
+  xtraFrame(t, IT);
+};
+function rigPose(name, bt) {
+  const el = document.getElementById('rig'), si = Math.floor(bt / 2), k = P(bt - si * 2, 0, .3);
+  const prevName = si > 0 ? BURST[si - 1].pose : 'explain', PN2 = n => STICK.POSES[n] || STICK.POSES.present, pose = STICK.lerpPose(PN2(prevName), PN2(name), eio(k));
+  el.innerHTML = STICK.draw(STICK.DESIGNS[0], { pose, mood: 'happy', mouth: 'closed', blink: (bt % 3.1) > 2.98 });
+  const hopK = Math.sin(k * Math.PI); el.style.transform = `translate(0px, ${-hopK * 18}px)`; el.style.opacity = 1;
+}
+let insCI = -1, rLastI = 'closed';
+function insCaps(C, t) {
+  const cap = $('#cap'); const i = C.findIndex(c => t >= c[1] && t < c[2]);
+  if (i !== insCI) { insCI = i; cap.innerHTML = i < 0 ? '' : C[i][0].map(w => `<span class="w">${w[0]}</span>`).join(' '); }
+  if (i < 0) return;
+  let curW = -1; C[i][0].forEach((w, j) => { if (t >= w[1] - .05) curW = j; });
+  [...cap.children].forEach((el, j) => { const w = C[i][0][j], k = P(t, w[1] - .05, .16), e = eb(k);
+    el.style.opacity = cl(k * 3); el.style.transform = `translateY(${(1 - e) * 22}px) scale(${lerp(.7, 1, e)})`;
+    const on = j === curW; el.style.setProperty('--b', on ? 1 : 0); el.style.setProperty('--bs', on ? lerp(.6, 1, eb(P(t, w[1] - .05, .2))) : 1); });
+}
+let insPrevPose = {}, insLastId = null;
+function insRig(it, lt, poseName) {
+  const el = document.getElementById('rig');
+  const key = it.id; if (insLastId !== key) { insLastId = key; insPrevPose = { name: poseName, from: poseName, t: lt }; }
+  if (insPrevPose.name !== poseName) insPrevPose = { name: poseName, from: insPrevPose.name, t: lt };
+  const PN2 = n => STICK.POSES[n] || STICK.POSES.present, k = P(lt, insPrevPose.t, .3);
+  const pose = STICK.lerpPose(PN2(insPrevPose.from), PN2(poseName), eio(k));
+  const ev = it.env, f = Math.round((lt - it.lead) * 30), E2 = q => ev[q] || 0, v = (E2(f - 1) + E2(f) * 2 + E2(f + 1)) / 4;
+  let m = v < .09 ? 'closed' : v < .22 ? 'mid' : v < .42 ? 'o' : 'wide';
+  const ap = alivePose(pose, lt + it.start, v);
+  el.innerHTML = STICK.draw(STICK.DESIGNS[0], { pose: ap, mood: 'happy', mouth: m, blink: (lt % 3.1) > 2.98 });
+  const hopK = Math.sin(k * Math.PI), ab = aliveBody(lt + it.start + it.lead, it.caps.map(c => [c[0].map(w => [w[0], w[1] + it.start + it.lead]), 0, 0]));
+  el.style.transform = `translate(0px, ${-hopK * 16 + ab.y}px) rotate(${ab.rot}deg)`; el.style.opacity = 1;
+}
+window.seek = function (T) {
+  const M = MAP5;
+  const inI = T >= M.O3 && T < M.O4;
+  document.getElementById('burstBg').style.display = inI ? 'block' : 'none';
+  ['btag', 'btxt'].forEach(id => document.getElementById(id).innerHTML = '');
+  if (!inI) {
+    insCI = -1; insLastId = null; if (typeof ci !== 'undefined') ci = -1;
+    const b = T < M.O1 ? T : T < M.O2 ? M.A + (T - M.O1) * (M.B - M.A) / M.L1 : T < M.O3 ? M.B + (T - M.O2) : M.TB + (T - M.O4);
+    baseSeek(b); return;
+  }
+  const it = INS5.find(x => T >= x.start && T < x.start + x.dur) || INS5[INS5.length - 1];
+  const lt = T - it.start - it.lead;
+  baseSeek(M.TB - .05);
+  Object.values(IT).forEach(e => e.style.display = 'none'); CONF.forEach(c => c.el.style.display = 'none');
+  $('#head').innerHTML = ''; $('#world').style.filter = ''; $('#world').style.opacity = 1;
+  const sl = eo(P(T - it.start, 0, .35));
+  $('#world').style.transform = `translate(${(1 - sl) * -70}px,0) scale(1.015)`;
+  ci = -2; $('#cap').innerHTML = ''; insCI = -1;
+  const pose = insFrame(it.id, lt); insRig(it, lt, pose);
+  insCaps(it.caps, lt);
+  document.getElementById('fxl').innerHTML = '';
+};
+
+/* ---------- POS2: whole video = voiced scenes ---------- */
+window.seek = function (T) {
+  const it = SCN.find(x => T >= x.start && T < x.start + x.dur) || SCN[SCN.length - 1];
+  const lt = T - it.start - it.lead;
+  document.getElementById('burstBg').style.display = 'block';
+  baseSeek(0.02); Object.values(IT).forEach(e => e.style.display = 'none'); CONF.forEach(c => c.el.style.display = 'none');
+  $('#head').innerHTML = ''; $('#world').style.filter = ''; $('#world').style.opacity = 1;
+  const sl = eo(P(T - it.start, 0, .35)); $('#world').style.transform = `translate(${(1 - sl) * -70}px,0) scale(1.015)`;
+  document.getElementById('fxl').innerHTML = '';
+  const r = POSE[it.id](lt);
+  const bgK = P(T - it.start, 0, .25);
+  document.getElementById('burstBg').style.background = r.bg;
+  document.getElementById('burstBg').style.clipPath = 'none'; { const pv = SCN[SCN.indexOf(it) - 1]; if (pv && bgK < 1) { const pr = POSE[pv.id](pv.dur - pv.lead - .01); document.getElementById('burstBg').style.background = `linear-gradient(${pr.bg},${pr.bg})`; document.getElementById('burstBg').style.backgroundImage = `radial-gradient(circle at 70% 45%, ${r.bg} ${eo(bgK) * 140}%, ${pr.bg} ${eo(bgK) * 140 + .1}%)`; } }
+  document.getElementById('xtra').innerHTML = r.html;
+  document.getElementById('btag').innerHTML = !r.tag ? '' : `<span style="opacity:${cl((lt + it.lead) * 4)};display:inline-block;background:#ffc83d;border:4px solid #1b1f2e;border-radius:14px;padding:2px 18px">${r.tag}</span>`;
+  document.getElementById('btxt').innerHTML = '';
+  // mascot
+  const el = document.getElementById('rig'), key = it.id;
+  if (insLastId !== key) { insLastId = key; insPrevPose = { name: r.pose, from: (insPrevPose.name || r.pose), t: lt }; }
+  if (insPrevPose.name !== r.pose) insPrevPose = { name: r.pose, from: insPrevPose.name, t: lt };
+  const PN2 = n => STICK.POSES[n] || STICK.POSES.present, k = P(lt, insPrevPose.t, .3);
+  let pose = STICK.lerpPose(PN2(insPrevPose.from), PN2(r.pose), eio(k));
+  if (r.pose === 'wave' && k >= 1) pose = { L: pose.L, R: [pose.R[0], pose.R[1] + Math.sin(lt * 9) * 14] };
+  const ev = it.env, f = Math.round(lt * 30), E2 = q => ev[q] || 0, v = (E2(f - 1) + E2(f) * 2 + E2(f + 1)) / 4;
+  const m = v < .09 ? 'closed' : v < .22 ? 'mid' : v < .42 ? 'o' : 'wide';
+  el.innerHTML = STICK.draw(STICK.DESIGNS[0], { pose: alivePose(pose, T, v), mood: r.mood, mouth: m, blink: (T % 3.1) > 2.98, sweat: r.mood === 'sad' });
+  if (r.glasses) el.innerHTML += `<g filter="url(#boil)"><rect x="110" y="80" width="38" height="26" rx="8" fill="#1b1f2e"/><rect x="152" y="80" width="38" height="26" rx="8" fill="#1b1f2e"/><path d="M146 88 L154 88" stroke="#1b1f2e" stroke-width="5"/><path d="M118 86 L128 86" stroke="#fff" stroke-width="3" opacity=".7"/></g>`;
+  if (r.dizzy) el.innerHTML += [131, 169].map(x => `<g transform="rotate(${T * 400} ${x} 94)"><circle cx="${x}" cy="94" r="13" fill="#fff" stroke="#1b1f2e" stroke-width="3"/><path d="M${x} 94 m-2 0 a2 2 0 1 1 4 0 a5 5 0 1 1 -10 0 a8 8 0 1 1 16 0" fill="none" stroke="#1b1f2e" stroke-width="3"/></g>`).join('');
+  const ab = aliveBody(T, it.caps.map(c => [c[0].map(w => [w[0], w[1] + it.start]), 0, 0])), intro = eb(P(T, 0, .35)), hopK = Math.sin(k * Math.PI);
+  el.style.transform = `translate(0px, ${(1 - intro) * 110 - hopK * 16 + ab.y}px) rotate(${ab.rot}deg) scale(${lerp(.85, 1, intro)})`; el.style.opacity = 1;
+  ci = -2; insCI = -1; $('#cap').innerHTML = ''; insCaps(it.caps.map(c => [c[0].map(w => [w[0], w[1] - it.lead]), c[1] - it.lead, c[2] - it.lead]), lt);
+};
+Promise.all([fetch('timeline_pro5.json').then(r => r.json()), fetch('own_meta.json').then(r => r.json())]).then(([j, m]) => { ENV = j.env; CAPS = j.caps; DUR = DEMO ? 12.0 : TOTALE; window.DUR = DUR; META = m; return document.fonts.ready; }).then(() => { window.READY = 1; seek(0); });
+</script></body></html>
