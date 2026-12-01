@@ -104,6 +104,20 @@ function mouth(t) {
 const RT = [[0, 'wave', 'happy'], [1.44, 'stress', 'sad'], [6.13, 'shrug', 'sad'], [8.6, 'cheer', 'grin', 1], [10.1, 'point', 'happy'], [12.1, 'pointUp', 'happy'],
   [15.6, 'present', 'happy'], [20.8, 'point', 'happy'], [24.0, 'explain', 'happy'], [28.5, 'pointUp', 'happy'], [33.6, 'thumbs', 'grin'], [36.95, 'present', 'happy'],
   [41.45, 'explain', 'happy'], [46.5, 'hips', 'happy'], [49.0, 'cheer', 'grin', 1], [50.6, 'thumbs', 'grin'], [53.7, 'wave', 'happy']];
+
+/* ---- liveliness: talking gestures, breathing, sway, hop on each caption chunk ---- */
+function alivePose(pose, t, v) {
+  const talk = cl((v - .06) * 4), L = pose.L.slice(), R = pose.R.slice();
+  const hipL = Math.abs(L[0] + 44) < 6 && Math.abs(L[1] - 104) < 6;
+  R[1] += talk * 16 * Math.sin(t * 6.3 + 1) + 3 * Math.sin(t * 1.9); R[0] += talk * 8 * Math.sin(t * 3.1);
+  if (!hipL) { L[1] += talk * 13 * Math.sin(t * 5.7) + 3 * Math.sin(t * 2.1); L[0] += talk * 5 * Math.sin(t * 2.7 + 2); }
+  else L[1] += 2.5 * Math.sin(t * 2.1);
+  return { L, R };
+}
+function aliveBody(t, capsArr) {
+  let hop = 0; if (capsArr) for (const c of capsArr) { const d = t - c[0][0][1]; if (d >= -.05 && d < .3) { hop = Math.sin(P(d, -.05, .32) * Math.PI); break; } }
+  return { rot: 1.4 * Math.sin(t * 1.3), y: 5 * Math.sin(t * 2.6) - hop * 20 };
+}
 let rLast = 'closed', rHold = 0;
 function rigFrame(t) {
   let i = 0; RT.forEach((r, j) => { if (t >= r[0]) i = j; });
@@ -113,13 +127,15 @@ function rigFrame(t) {
   let m = v < .09 ? 'closed' : v < .22 ? 'mid' : v < .42 ? (E(f) - E(f - 2) < -.05 ? 'o' : 'mid') : 'wide';
   if (m !== rLast && rHold < 1) { m = rLast; rHold++; } else { rHold = 0; rLast = m; }
   if (cur[1] === 'wave' && k >= 1) { const w = Math.sin((t - cur[0]) * 9) * 14; pose = { L: pose.L, R: [pose.R[0], pose.R[1] + w] }; }
+  if (!cur[3]) pose = alivePose(pose, t, v);
   const blink = (t % 3.3) > 3.18 && !cur[3];
   const jumping = cur[3] && t - cur[0] < 1.4;
   const el = document.getElementById('rig');
   el.innerHTML = STICK.draw(STICK.DESIGNS[0], { pose, mood: cur[2], mouth: m, blink, sweat: cur[2] === 'sad', jump: jumping });
   const intro = eb(P(t, 0, .4)), hopK = Math.sin(P(t - cur[0], 0, .3) * Math.PI) * (i > 0 ? 1 : 0);
   const jy = jumping ? Math.abs(Math.sin((t - cur[0]) * 6.5)) * 80 : 0;
-  el.style.transform = `translate(0px, ${(1 - intro) * 90 - hopK * 18 - jy}px) scale(${lerp(.85, 1, intro)})`;
+  const ab = jumping ? { rot: 0, y: 0 } : aliveBody(t, CAPS);
+  el.style.transform = `translate(0px, ${(1 - intro) * 90 - hopK * 18 - jy + ab.y}px) rotate(${ab.rot}deg) scale(${lerp(.85, 1, intro)})`;
   el.style.opacity = cl(P(t, 0, .4) * 4);
 }
 
@@ -456,8 +472,10 @@ function insRig(it, lt, poseName) {
   const pose = STICK.lerpPose(PN2(insPrevPose.from), PN2(poseName), eio(k));
   const ev = it.env, f = Math.round((lt - it.lead) * 30), E2 = q => ev[q] || 0, v = (E2(f - 1) + E2(f) * 2 + E2(f + 1)) / 4;
   let m = v < .09 ? 'closed' : v < .22 ? 'mid' : v < .42 ? 'o' : 'wide';
-  el.innerHTML = STICK.draw(STICK.DESIGNS[0], { pose, mood: 'happy', mouth: m, blink: (lt % 3.1) > 2.98 });
-  const hopK = Math.sin(k * Math.PI); el.style.transform = `translate(0px, ${-hopK * 16}px)`; el.style.opacity = 1;
+  const ap = alivePose(pose, lt + it.start, v);
+  el.innerHTML = STICK.draw(STICK.DESIGNS[0], { pose: ap, mood: 'happy', mouth: m, blink: (lt % 3.1) > 2.98 });
+  const hopK = Math.sin(k * Math.PI), ab = aliveBody(lt + it.start + it.lead, it.caps.map(c => [c[0].map(w => [w[0], w[1] + it.start + it.lead]), 0, 0]));
+  el.style.transform = `translate(0px, ${-hopK * 16 + ab.y}px) rotate(${ab.rot}deg)`; el.style.opacity = 1;
 }
 window.seek = function (T) {
   const M = MAP5;
