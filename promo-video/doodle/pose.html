@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="ltr"><head><meta charset="utf-8"><title>Koprax POS</title><style>
+@font-face{font-family:PatrickHand;src:url(PatrickHand.woff2)}
 @font-face{font-family:Cairo;src:url(Cairo.ttf);font-weight:200 1000}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#fdf1e2;font-family:Cairo,'Noto Color Emoji',sans-serif;color:#1d2a4d}
@@ -28,7 +29,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#fdf1e2;font-fam
 #cap .neg{color:#e5484d}
 .bubble{background:#fff;border:5px solid #1d2a4d;border-radius:24px;padding:6px 24px;font-weight:900;font-size:42px;white-space:nowrap;display:inline-block;box-shadow:5px 5px 0 #1d2a4d}
 .conf{position:absolute;width:16px;height:26px;border-radius:4px;display:none}
-#grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;pointer-events:none}
+#grain{position:absolute;inset:0;width:100%;height:100%;opacity:.05;mix-blend-mode:multiply;pointer-events:none}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 62%,rgba(110,70,30,.12) 100%);pointer-events:none}
 </style></head><body>
 <div id="bgs"></div>
@@ -515,7 +516,7 @@ window.seek = function (T) {
   const bgK = P(T - it.start, 0, .25);
   document.getElementById('burstBg').style.background = r.bg;
   document.getElementById('burstBg').style.clipPath = 'none'; { const pv = SCN[SCN.indexOf(it) - 1]; if (pv && bgK < 1) { const pr = POSE[pv.id](pv.dur - pv.lead - .01); document.getElementById('burstBg').style.background = `linear-gradient(${pr.bg},${pr.bg})`; document.getElementById('burstBg').style.backgroundImage = `radial-gradient(circle at 70% 45%, ${r.bg} ${eo(bgK) * 140}%, ${pr.bg} ${eo(bgK) * 140 + .1}%)`; } }
-  document.getElementById('xtra').innerHTML = r.html;
+  document.getElementById('xtra').innerHTML = r.noScale ? r.html : `<div style="position:absolute;inset:0;transform-origin:800px 640px;transform:translateX(-30px) scale(1.2)">${r.html}</div>`;
   document.getElementById('btag').innerHTML = !r.tag ? '' : `<span style="opacity:${cl((lt + it.lead) * 4)};display:inline-block;background:#ffc83d;border:4px solid #1b1f2e;border-radius:14px;padding:2px 18px">${r.tag}</span>`;
   document.getElementById('btxt').innerHTML = '';
   // mascot
@@ -534,5 +535,5 @@ window.seek = function (T) {
   el.style.transform = `translate(0px, ${(1 - intro) * 110 - hopK * 16 + ab.y}px) rotate(${ab.rot}deg) scale(${lerp(.85, 1, intro)})`; el.style.opacity = 1;
   ci = -2; insCI = -1; $('#cap').innerHTML = ''; insCaps(it.caps.map(c => [c[0].map(w => [w[0], w[1] - it.lead]), c[1] - it.lead, c[2] - it.lead]), lt);
 };
-Promise.all([fetch('timeline_pro5.json').then(r => r.json()), fetch('own_meta.json').then(r => r.json())]).then(([j, m]) => { ENV = j.env; CAPS = j.caps; DUR = DEMO ? 12.0 : TOTALE; window.DUR = DUR; META = m; return document.fonts.ready; }).then(() => { window.READY = 1; seek(0); });
+Promise.all([fetch('timeline_pro5.json').then(r => r.json()), fetch('own_meta.json').then(r => r.json())]).then(([j, m]) => { ENV = j.env; CAPS = j.caps; DUR = DEMO ? 12.0 : TOTALE; window.DUR = DUR; META = m; return document.fonts.load('400 60px PatrickHand').then(() => document.fonts.ready); }).then(() => { window.READY = 1; seek(0); });
 </script></body></html>
