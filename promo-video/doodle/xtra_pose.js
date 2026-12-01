@@ -173,5 +173,41 @@
     ['✦', '✦'].forEach((s, i) => { h += box(i ? 1010 : 520, i ? 560 : 300, 50, 50, `<div style="font-size:46px;color:#ffc83d;transform:scale(${1 + .3 * Math.sin(lt * 6 + i)})">${s}</div>`, pst(lt, .5 + i * .2, .3)); });
     return { bg: '#fff1c7', tag: '', html: h, pose: lt < 2.5 ? 'cheer' : 'wave', mood: 'happy', noScale: true };
   };
+  // FUN 1: you are the cashier, the waiter AND the cook
+  S.g1 = lt => {
+    const id = 'g1'; let h = '';
+    const T = ['الكاشير،', 'السرور،', 'الطبّاخ!'].map((x, i) => w(id, x, [1.3, 2.4, 3.5][i]) - .2);
+    const P3 = [{ item: 'cash', pose: 'stand' }, { pose: 'tray', item: 'tray' }, { hat: true, apron: true, pose: 'stand' }];
+    const L3 = ['كاشير', 'سرور', 'طبّاخ'];
+    P3.forEach((o, i) => {
+      if (lt < T[i]) return;
+      const x = 450 + i * 160, bob = Math.sin(lt * 9 + i * 2) * 6;
+      h += box(x, 470, 190, 420, `<div style="width:100%;height:100%;transform:translateY(${bob}px) rotate(${Math.sin(lt * 7 + i) * 3}deg)">${person({ mood: 'sad', sweat: true, ...o })}</div>`, pst(lt, T[i], .3));
+      h += box(x, 420, 190, 60, `<div style="text-align:center"><span style="display:inline-block;font:900 32px Cairo;color:#1d2a4d;background:#fff;border:4px solid ${K};border-radius:12px;padding:0 12px;white-space:nowrap">${L3[i]}</span></div>`, pst(lt, T[i] + .05, .3));
+    });
+    if (lt > T[2] + .3) { // the pan is burning
+      for (let i = 0; i < 4; i++) { const k = ((lt * .9 + i * .25) % 1); h += box(790 + Math.sin(i * 2 + lt * 2) * 16, 560 - k * 160, 60, 60, `<div style="width:60px;height:60px;border-radius:50%;background:#9aa0aa;opacity:${.55 * (1 - k)};transform:scale(${.5 + k})"></div>`); }
+      h += box(800, 600, 80, 80, `<div style="font-size:64px;transform:scale(${1 + .15 * Math.sin(lt * 14)})">🔥</div>`, pst(lt, T[2] + .3, .25));
+    }
+    const tE = T[2] + .5;
+    h += box(430, 300, 520, 90, `<div style="text-align:center"><span style="display:inline-block;font:1000 54px Cairo;color:${K};background:#ffc83d;border:5px solid ${K};border-radius:16px;padding:0 24px;transform:rotate(-4deg);white-space:nowrap;direction:rtl">كلهم نتا! 😅</span></div>`, pst(lt, tE, .3));
+    return { bg: '#fde3d6', tag: '', html: h, pose: lt < T[0] ? 'shrug' : 'stress', mood: 'sad', dizzy: lt > tE };
+  };
+  // FUN 2: at the beach with a juice, restaurant keeps running
+  S.g2 = lt => {
+    const id = 'g2'; let h = '';
+    const tJ = w(id, 'كتشرب', 1.4) - .15, tR = w(id, 'والريسطو', 3.2) - .2;
+    h += box(100, 690, 1060, 400, svg('0 0 760 400', `<path d="M0 30 Q60 0 120 30 T240 30 T360 30 T480 30 T600 30 T720 30 L760 30 V150 H0 Z" fill="#7cc4ef" ${SW(5)}/><path d="M30 80 Q70 60 110 80 M300 100 Q340 80 380 100 M560 70 Q600 50 640 70" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M0 150 Q380 120 760 150 V400 H0 Z" fill="#f6dfa6" ${SW(5)}/>`, 'preserveAspectRatio="none"'));
+    h += box(880, 250, 150, 150, `<div style="width:100%;height:100%;transform:rotate(${lt * 30}deg)">${svg('0 0 150 150', `<circle cx="75" cy="75" r="38" fill="#ffd23f" ${SW(5)}/>` + [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4; return `<path d="M${75 + Math.cos(a) * 50} ${75 + Math.sin(a) * 50} L${75 + Math.cos(a) * 68} ${75 + Math.sin(a) * 68}" ${SW(6)}/>`; }).join(''))}</div>`, pst(lt, -.05, .3));
+    h += box(500, 360, 300, 480, svg('0 0 300 480', `<path d="M150 60 V470" ${SW(8)}/><path d="M10 150 Q150 -20 290 150 Q255 125 220 150 Q185 125 150 150 Q115 125 80 150 Q45 125 10 150 Z" fill="#e0673f" ${SW(6)}/><path d="M80 150 Q110 40 150 22 Q190 40 220 150" fill="none" stroke="#fff" stroke-width="10" opacity=".8"/>`), pst(lt, 0, .35));
+    h += box(560, 690, 110, 130, `<div style="font-size:96px;transform:rotate(${Math.sin(lt * 2) * 5}deg)">🍹</div>`, pst(lt, tJ, .3));
+    // phone with live notifications
+    const N = [['🧾', 'كوموند جديدة'], ['✅', 'طابلة 5 خلّصات'], ['📦', 'الستوك مزيان'], ['📈', 'اليوم: +4,250 DH']];
+    let rows = '';
+    N.forEach(([e, t], i) => { const a = tJ + .5 + i * .55, k = P(lt, a, .3); if (k > 0) rows += `<div style="display:flex;align-items:center;gap:6px;direction:rtl;background:#f2f5fb;border:3px solid ${K};border-radius:12px;padding:6px 8px;margin-bottom:10px;font:900 21px Cairo;color:#1d2a4d;white-space:nowrap;opacity:${k};transform:translateX(${(1 - eb(k)) * 40}px)"><span style="font-size:24px">${e}</span>${t}</div>`; });
+    h += box(750, 380, 250, 420, `<div style="width:100%;height:100%;background:#fff;border:8px solid ${K};border-radius:38px;box-shadow:8px 8px 0 ${K};padding:34px 10px;box-sizing:border-box;transform:rotate(4deg)"><div style="font:900 24px Cairo;color:${GRN};direction:ltr;margin-bottom:12px">● Koprax</div>${rows}</div>`, pst(lt, .3, .35));
+    if (lt > tJ + .5) { const ring = Math.max(0, Math.sin(lt * 20)) * P(lt, tJ + .5, .1) * (1 - P(lt, tJ + 2.8, .2)); h += box(960, 330, 70, 70, `<div style="font-size:54px;transform:rotate(${ring * 25}deg)">🔔</div>`); }
+    return { bg: '#d6f0fb', tag: '', html: h, pose: lt < tR ? 'hips' : 'thumbs', mood: 'grin', glasses: true };
+  };
   window.POSE = S;
 })();
