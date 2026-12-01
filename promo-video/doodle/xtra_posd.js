@@ -36,8 +36,8 @@
     if (lt > tSplit) {
       const d = P(lt, tSplit + .1, .8), t2 = w(id, 'القرارات', 8.7);
       h += box(450, 720, 620, 380, `<svg viewBox="0 0 620 380" style="width:100%;height:100%;overflow:visible"><g filter="url(#boil)">${draw('M310 380 L310 250', 130, d)}${draw('M310 250 Q300 120 140 40', 330, P(lt, tSplit + .5, .8), ORG, 10)}${draw('M310 250 Q320 120 480 40', 330, P(lt, tSplit + .7, .8), GRN, 10)}
-        <path d="M128 70 L140 40 L170 52" stroke="${ORG}" stroke-width="10" fill="none" stroke-linecap="round" opacity="${P(lt, tSplit + 1.2, .2)}"/><path d="M450 52 L480 40 L492 70" stroke="${GRN}" stroke-width="10" fill="none" stroke-linecap="round" opacity="${P(lt, tSplit + 1.4, .2)}"/></g></svg>`, '');
-      h += chip(470, 700, 'قرار 1 ❓', lt, t2 - .1, '#fde3d6', '#1d2a4d', 32) + chip(860, 700, 'قرار 2 ❓', lt, t2 + .15, '#dff3e1', '#1d2a4d', 32);
+        <path d="M112 62 L140 40 L150 74" stroke="${ORG}" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${P(lt, tSplit + 1.2, .2)}"/><path d="M470 74 L480 40 L508 62" stroke="${GRN}" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${P(lt, tSplit + 1.4, .2)}"/></g></svg>`, '');
+      h += chip(520, 650, 'قرار 1 ❓', lt, t2 - .1, '#fde3d6', '#1d2a4d', 32) + chip(860, 650, 'قرار 2 ❓', lt, t2 + .15, '#dff3e1', '#1d2a4d', 32);
       h += chip(560, 1120, '⚡ جوج قرارات مختلفين', lt, w(id, 'مختلفين', 9.3) - .1, '#ffc83d', '#1d2a4d', 40);
     }
     const pose = lt < .9 ? 'wave' : lt < 2 ? 'present' : lt < tSplit ? 'point' : lt < w(id, 'مختلفين', 9.3) ? 'pointUp' : 'shrug';
@@ -71,10 +71,10 @@
   // 4. everything built around organisation
   S.d4 = lt => {
     const id = 'd4'; let h = '';
-    const hubA = w(id, 'التنظيم:', 3.3) - .2, cx = 790, cy = 640;
+    const hubA = w(id, 'التنظيم:', 3.3) - .2, cx = 790, cy = 590;
     h += box(cx - 115, cy - 115, 230, 230, `<div style="transform:${float(lt, 5, 1.5)}">${HD.icon('pos')}</div>`, pst(lt, hubA, .4, 40));
     h += chip(cx - 130, cy + 115, '🧠 Koprax POS', lt, hubA + .2, '#ffc83d', '#1d2a4d', 32);
-    const SAT = [['receipt', '🧾 الكاشير', 'الكاشير،', 4.2, 540, 300], ['chef', '🍳 الكوزينة', 'الكوزينة،', 5.0, 870, 300], ['paper', '📦 الستوك', 'الستوك…', 5.6, 540, 860], ['phone', '📱 التطبيق', 'التطبيق', 7.0, 870, 860]];
+    const SAT = [['receipt', '🧾 الكاشير', 'الكاشير،', 4.2, 540, 300], ['chef', '🍳 الكوزينة', 'الكوزينة،', 5.0, 870, 300], ['paper', '📦 الستوك', 'الستوك…', 5.6, 540, 790], ['phone', '📱 التطبيق', 'التطبيق', 7.0, 870, 790]];
     let lines = '';
     SAT.forEach(([ic, lab, word, d, x, y]) => {
       const a = w(id, word, d) - .15, k = P(lt, a, .5);
@@ -82,8 +82,8 @@
       h += box(x, y, 160, 160, `<div style="transform:${float(lt, 4, 1.7, x)}">${HD.icon(ic)}</div>`, pst(lt, a, .35, 40)) + chip(x - 10, y + 160, lab, lt, a + .1, '#fff', '#1d2a4d', 28);
     });
     h = box(0, 0, 1080, 1920, `<svg viewBox="0 0 1080 1920" style="width:100%;height:100%"><g filter="url(#boil)">${lines}</g></svg>`) + h;
-    const tf = w(id, 'الفلوس.', 8.4);
-    if (lt > tf - .2) { const q = (lt - tf) % 1; h += box(lerp(900, cx, q), lerp(900, cy, q), 70, 70, `<div style="font-size:56px">💸</div>`, `opacity:${Math.sin(q * Math.PI)}`); }
+    const tk = w(id, 'فيه', 8.3);
+    ['📊 المبيعات', '🧾 الكوموندات', '📦 الستوك', '👥 الخدّامة'].forEach((s, i) => { h += chip(470 + (i % 2) * 300, 1050 + Math.floor(i / 2) * 76, s, lt, tk - .1 + i * .18, '#fff1c7', '#1d2a4d', 28); });
     const pose = lt < hubA ? 'present' : lt < 6.9 ? 'point' : 'pointUp';
     return { bg: '#dde7fb', tag: 'مبني على التنظيم', html: h, pose, mood: 'happy' };
   };
