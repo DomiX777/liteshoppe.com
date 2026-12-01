@@ -92,8 +92,8 @@
     return { bg: '#fde3d6', tag: 'Built for You 🎨', html: h, pose };
   };
   SC.feat = lt => {
-    // reuse the original burst cards (offline, AI stock, anti-theft, server) timed to the voice
-    const subs = [[-.2, 0, 'Offline Mode', 'point'], [2.75, 1, 'AI Inventory', 'pointUp'], [5.3, 4, 'Anti-theft', 'present'], [8.8, 5, 'Your Server', 'thumbs']];
+    // reuse the original burst cards (AI stock, anti-theft, server) timed to the voice
+    const subs = [[-.2, 1, 'AI Inventory', 'pointUp'], [3.1, 4, 'Anti-theft', 'present'], [6.6, 5, 'Your Server', 'thumbs']];
     let s = subs[0]; subs.forEach(x => { if (lt >= x[0]) s = x; });
     window.burstFrame(s[1] * 2 + Math.min(1.99, (lt - s[0]) * .85));
     const h = document.getElementById('xtra').innerHTML;

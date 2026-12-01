@@ -35,8 +35,8 @@ PH = {
             (4.91, 6.3, 'وكل تقييم زوين كيطلع'), (6.3, 8.31, 'المطعم ديالك فـ Google Maps،'), (8.45, 9.97, 'وكيجيب ليك كليان جداد'), (10.09, 10.84, 'كل نهار.')],
  'custom': [(0, 1.02, 'والسيستيم'), (1.14, 2.64, 'كنصاوبوه ليك على قدك:'), (3.0, 4.1, 'بالألوان ديالك،'), (4.27, 5.5, 'باللوغو ديالك،'),
             (5.5, 7.52, 'وأي حاجة بغيتيها فالمطعم ديالك،'), (7.83, 9.4, 'كنزيدوها ليك خصيصا.')],
- 'feat': [(0, .73, 'وزيد عليها:'), (.9, 2.57, 'كيخدم حتى بلا أنترنيت،'), (3.08, 5.12, 'كيحسب ليك الستوك بالذكاء الاصطناعي،'),
-          (5.54, 7.03, 'كيحميك من السرقة'), (7.21, 8.66, 'بالكود والتقارير ديال الكاش،'), (8.98, 10.76, 'وكيتثبت فالسيرفر ديالك نتا.')],
+ 'feat': [(0, .73, 'وزيد عليها:'), (.88, 2.92, 'كيحسب ليك الستوك بالذكاء الاصطناعي،'),
+          (3.34, 4.83, 'كيحميك من السرقة'), (5.01, 6.46, 'بالكود والتقارير ديال الكاش،'), (6.78, 8.56, 'وكيتثبت فالسيرفر ديالك نتا.')],
 }
 def capsFrom(phrases, off, scale=1.0, base0=0.0, maxw=4):
     """phrases in audio time -> caps entries [[ [w,t],...], start, end ] in target time = base0 + (off+ta)*scale"""
@@ -74,7 +74,13 @@ json.dump({'caps': caps, 'env': env, 'dur': tl['dur']}, open('timeline_pro5.json
 # ---------- inserts ----------
 ins, t0, auds = [], O3, []
 for iid, f, lead, tail in INS_SPEC:
-    x = load(f); d = lead + len(x) / SRX + tail
+    x = load(f)
+    if iid == 'feat':  # drop "كيخدم حتى بلا أنترنيت" (0.80-3.00 s)
+        a_, b_, fd = int(.80 * SRX), int(3.0 * SRX), int(.03 * SRX)
+        tailx = x[b_:].copy(); tailx[:fd] *= np.linspace(0, 1, fd)
+        headx = x[:a_].copy(); headx[-fd:] *= np.linspace(1, 0, fd)
+        x = np.concatenate([headx, tailx])
+    d = lead + len(x) / SRX + tail
     ins.append({'id': iid, 'start': round(t0, 3), 'dur': round(d, 3), 'lead': lead,
                 'caps': capsFrom(PH[iid], lead), 'env': [round(float(v), 3) for v in envn(x)]})
     auds.append((t0 + lead, x)); t0 += d
@@ -109,7 +115,7 @@ HITS = {
  'lang': [(0, 'whoosh'), (.15, 'pop'), (3.3, 'pop'), (4.2, 'pop'), (5.2, 'pop'), (6.3, 'pop'), (7.4, 'sparkle'), (9.3, 'pop'), (11.0, 'ding'), (12.2, 'pop'), (13.9, 'sparkle')],
  'google': [(0, 'whoosh'), (.2, 'pop'), (2.3, 'pop'), (2.6, 'pop'), (2.9, 'pop'), (3.2, 'pop'), (3.5, 'sparkle'), (4.2, 'ding'), (5.3, 'whoosh'), (6.6, 'kaching'), (8.8, 'pop'), (9.2, 'pop'), (9.6, 'pop')],
  'custom': [(0, 'whoosh'), (.2, 'pop'), (.4, 'pop'), (.6, 'pop'), (3.2, 'boing'), (4.5, 'pop'), (5.9, 'pop'), (6.4, 'pop'), (6.9, 'pop'), (8.1, 'sparkle')],
- 'feat': [(0, 'whoosh'), (1.9, 'ding'), (2.75, 'whoosh'), (4.3, 'pop'), (5.3, 'whoosh'), (6.9, 'pop'), (8.85, 'whoosh'), (10.1, 'sparkle')],
+ 'feat': [(0, 'whoosh'), (2.1, 'pop'), (3.1, 'whoosh'), (4.7, 'pop'), (6.65, 'whoosh'), (7.9, 'sparkle')],
 }
 FX = {'whoosh': (lambda: whoosh(.35, 7), .2), 'pop': (lambda: pop(620), .2), 'sparkle': (sparkle, .25), 'ding': (lambda: ding(1320), .28),
       'kaching': (kaching, .25), 'boing': (boing, .25)}
