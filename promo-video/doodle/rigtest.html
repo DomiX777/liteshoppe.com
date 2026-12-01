@@ -1,0 +1,4 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fde9d4;display:flex;flex-wrap:wrap;width:1800px}svg{width:290px;height:640px;margin:4px}</style></head><body>
+<script src="art.js"></script><script src="rig.js"></script><script>document.write(ART.defs);
+const L=[['idle','happy','closed'],['wave','happy','wide'],['point','happy','mid'],['pointUp','happy','closed'],['present','happy','mid'],['shrug','sad','closed'],['stress','sad','sadOpen'],['cheer','grin','closed'],['think','happy','closed'],['thumbs','grin','closed'],['hips','surprise','o'],['hold','happy','closed']];
+L.forEach(([p,m,mo])=>document.write(`<svg viewBox="0 0 300 720" overflow="visible">${RIG.defs}${RIG.draw({pose:RIG.POSES[p],mood:m,mouth:mo,sweat:1,jump:p==='cheer'})}</svg>`));window.READY=1</script></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="ar" dir="ltr"><head><meta charset="utf-8"><style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf);font-weight:200 1000}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fbdcbd;font-family:Cairo}
+#bgc{position:absolute;width:1500px;height:1500px;left:-210px;top:40px;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.0) 0 70px,rgba(255,255,255,.22) 70px 140px),radial-gradient(circle,#fff1e2 0%,#fde3c9 45%,rgba(251,226,200,0) 70%)}
+.ring{position:absolute;border-radius:50%;border:6px solid #f7d3b0;opacity:.7}
+#char{position:absolute;left:95px;top:430px;width:370px;height:689px;transform-origin:50% 100%}
+#char img,#char svg{position:absolute;inset:0;width:100%;height:100%}
+#rest{position:absolute;left:500px;top:600px;width:440px;height:524px;transform-origin:50% 100%}
+#rest img{width:100%;height:100%}
+#cap{direction:rtl;position:absolute;left:60px;right:60px;top:1200px;text-align:center;font-weight:800;font-size:58px;line-height:1.45;color:#1d2130}
+#cap .w{display:inline-block;margin:0 .14em;opacity:0}
+#cap .hl{position:relative;z-index:0;padding:0 .18em}
+#cap .hl:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:.22em;bottom:.08em;background:#ffd25a;border-radius:10px;transform:rotate(-1.5deg)}
+</style></head><body>
+<div id="bgc"></div>
+<div class="ring" style="width:100px;height:100px;left:40px;top:220px"></div><div class="ring" style="width:60px;height:60px;left:960px;top:330px"></div><div class="ring" style="width:70px;height:70px;left:930px;top:1050px"></div><div class="ring" style="width:50px;height:50px;left:50px;top:1150px"></div>
+<div id="rest"><img src="assets/restaurant.png"></div>
+<div id="char"><img src="assets/char_present_nomouth.png">
+<svg viewBox="0 0 505 940"><g id="eyes"></g><g id="mouth"></g></svg></div>
+<div id="cap"></div>
+<script>
+const INK='#1c1c22', FACE='#fefbf6';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), P=(t,a,d)=>cl((t-a)/d);
+const eb=x=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}, lerp=(a,b,k)=>a+(b-a)*k;
+let ENV=[]; 
+const M={
+ closed:`<path d="M184 228 Q215 254 246 225" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`,
+ mid:`<path d="M186 226 Q215 262 244 223 Q215 236 186 226 Z" fill="#4a1f22" stroke="${INK}" stroke-width="5.5" stroke-linejoin="round"/><path d="M203 247 Q215 241 228 246 Q216 255 203 247 Z" fill="#e8727a"/>`,
+ wide:`<path d="M184 222 Q215 280 246 219 Q215 230 184 222 Z" fill="#4a1f22" stroke="${INK}" stroke-width="5.5" stroke-linejoin="round"/><path d="M200 258 Q215 247 232 256 Q217 270 200 258 Z" fill="#e8727a"/><path d="M190 225 Q215 233 240 223" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+ o:`<ellipse cx="215" cy="236" rx="14" ry="17" fill="#4a1f22" stroke="${INK}" stroke-width="5.5"/>`
+};
+const BLINK=`<ellipse cx="177" cy="197" rx="13" ry="18" fill="${FACE}"/><ellipse cx="243" cy="180" rx="13" ry="18" fill="${FACE}"/><path d="M166 199 Q177 206 188 199 M232 182 Q243 189 254 182" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>`;
+const CAPS=[[[['عندك',.1],['ريسطو',.44,1],['ولا',.78],['كافي؟',1.06,1]],0,1.75],[[['الكوموندات',1.86],['كتضيع',2.62,1]],1.75,3.45],[[['والسرباية',3.58],['كيتلفو',4.26,1],['بين',4.8],['الطوابل',5.04]],3.45,9]];
+let ci=-1; const cap=document.getElementById('cap');
+let lastShape='closed', hold=0;
+window.seek=function(t){
+  const f=Math.round(t*30), e=ENV[f]||0, e2=ENV[f+1]||0, v=Math.max(e,e2*.7);
+  let shape = v>.45?'wide':v>.18?(f%7<2?'o':'mid'):'closed';
+  // keep mouth from flickering faster than 2 frames
+  if(shape!==lastShape && hold<1){shape=lastShape;hold++;} else {hold=0;lastShape=shape;}
+  document.getElementById('mouth').innerHTML=M[shape];
+  const bl=[1.2,3.9,5.6].some(b=>t>=b&&t<b+.12);
+  document.getElementById('eyes').innerHTML=bl?BLINK:'';
+  const ch=document.getElementById('char'), k=P(t,0,.5), s=eb(k);
+  ch.style.transform=`translateY(${(1-s)*90}px) scale(${lerp(.6,1,s)}) rotate(${Math.sin(t*1.7)*1.2 + v*1.5}deg) scaleY(${1+Math.sin(t*3.4)*.006+v*.01})`;
+  ch.style.opacity=cl(k*3);
+  const r=document.getElementById('rest'), k2=P(t,.3,.55), s2=eb(k2), sq=Math.sin(k2*Math.PI)*.1;
+  r.style.transform=`translateY(${(1-s2)*100+Math.sin(t*1.3)*4}px) scale(${lerp(.4,1,s2)*(1+sq)},${lerp(.4,1,s2)*(1-sq)})`; r.style.opacity=cl(k2*3);
+  const i=CAPS.findIndex(c=>t>=c[1]&&t<c[2]);
+  if(i!==ci){ci=i;cap.innerHTML=i<0?'':CAPS[i][0].map(w=>`<span class="w${w[2]?' hl':''}">${w[0]}</span>`).join(' ');}
+  if(i>=0)[...cap.children].forEach((el,j)=>{const w=CAPS[i][0][j],kk=P(t,w[1]-.05,.22),ee=eb(kk);el.style.opacity=cl(kk*2.5);el.style.transform=`translateY(${(1-ee)*40}px) scale(${lerp(.6,1,ee)})`;});
+};
+fetch('audio/badr_env.json').then(r=>r.json()).then(j=>{ENV=j;return document.fonts.ready}).then(()=>{window.READY=1;seek(0)});
+</script></body></html>

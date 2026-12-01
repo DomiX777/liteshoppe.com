@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ar" dir="ltr"><head><meta charset="utf-8"><title>Cobrax POS owner</title><style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf);font-weight:200 1000}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fdf1e2;font-family:Cairo,'Noto Color Emoji',sans-serif;color:#1d2a4d}
+.bg{position:absolute;inset:0}
+.bgc{position:absolute;width:1600px;height:1600px;left:-260px;top:-60px;border-radius:50%}
+#world{position:absolute;inset:0;transform-origin:50% 50%}
+.ring{position:absolute;border-radius:50%;border:6px solid rgba(255,255,255,.65)}
+#char{position:absolute;transform-origin:50% 100%}
+#char img{position:absolute;display:block}
+#ground{position:absolute;left:30px;right:30px;top:1184px;height:8px;border-radius:4px;background:#1d2a4d;opacity:.85}
+.it{position:absolute;display:none;transform-origin:50% 50%}
+.it>img{width:100%;height:100%;display:block}
+.card{background:#fff;border:5px solid #1d2a4d;border-radius:26px;box-shadow:7px 7px 0 #1d2a4d;display:flex;align-items:center;justify-content:center;padding:10px}
+.card img{max-width:100%;max-height:100%}
+.ic{width:100%;height:100%;background:#fff;border:5px solid #1d2a4d;border-radius:50%;box-shadow:5px 5px 0 #1d2a4d;display:flex;align-items:center;justify-content:center}
+.ic svg{width:70%;height:70%}
+#head{position:absolute;left:420px;right:10px;top:205px;text-align:center;font-weight:1000;font-size:46px;white-space:nowrap;direction:ltr;line-height:1.35}
+#head span{display:inline-block;padding:0 .22em;margin:0 .06em;opacity:0;position:relative;z-index:0}
+#head span.h:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:.18em;bottom:.06em;background:#ffd25a;border-radius:12px;transform:rotate(-1.5deg) scaleX(var(--k,0));transform-origin:left}
+#cap{direction:rtl;position:absolute;left:50px;right:50px;top:1240px;text-align:center;font-weight:800;font-size:60px;line-height:1.5}
+#cap .w{display:inline-block;margin:0 .12em;opacity:0}
+#cap .hl{position:relative;z-index:0;padding:0 .14em}
+#cap .hl:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:.24em;bottom:.08em;background:#ffd25a;border-radius:10px;transform:rotate(-1.5deg) scaleX(var(--k,0));transform-origin:right}
+.bubble{background:#fff;border:5px solid #1d2a4d;border-radius:24px;padding:6px 24px;font-weight:900;font-size:42px;white-space:nowrap;display:inline-block;box-shadow:5px 5px 0 #1d2a4d}
+.conf{position:absolute;width:16px;height:26px;border-radius:4px;display:none}
+#grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 62%,rgba(110,70,30,.12) 100%);pointer-events:none}
+</style></head><body>
+<div id="bgs"></div>
+<div id="world">
+  <div class="ring" style="width:100px;height:100px;left:40px;top:330px"></div><div class="ring" style="width:60px;height:60px;left:960px;top:640px"></div><div class="ring" style="width:50px;height:50px;left:60px;top:1100px"></div>
+  <div id="items"></div>
+  <svg id="rig" viewBox="0 0 320 820" style="position:absolute;left:40px;top:283px;width:390px;height:1000px;transform-origin:50% 93%;overflow:visible"></svg>
+  
+  <div id="confs"></div>
+</div>
+<div id="head"></div>
+<div id="cap"></div>
+<canvas id="grain" width="270" height="480"></canvas>
+<div id="vig"></div>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="guy.js"></script>
+<script>
+document.body.insertAdjacentHTML('afterbegin', ART.defs);
+const NAVY = '#1d2a4d', YEL = '#ffc83d';
+const $ = s => document.querySelector(s);
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), P = (t, a, d) => cl((t - a) / d);
+const eo = x => 1 - Math.pow(1 - x, 3), eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eb = x => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }, lerp = (a, b, k) => a + (b - a) * k;
+let ENV = [], CAPS = [], DUR = 56.4, META = {};
+const DEMO = location.hash === '#demo';
+
+/* backgrounds */
+const BGS = [[0, '#fde9d4', '#fff4e6'], [8.6, '#d3f0e2', '#effbf4'], [12.1, '#d6ebff', '#f1f8ff'], [20.8, '#fff0c4', '#fffaea'], [28.5, '#e6e0ff', '#f6f3ff'], [36.95, '#d3f0e2', '#effbf4'], [46.5, '#fde9d4', '#fff4e6']];
+BGS.forEach(([t, c1, c2], i) => { const d = document.createElement('div'); d.className = 'bg'; d.id = 'bg' + i; d.style.background = c1; d.innerHTML = `<div class="bgc" style="background:repeating-radial-gradient(circle,rgba(255,255,255,0) 0 72px,rgba(255,255,255,.3) 72px 144px),radial-gradient(circle,${c2} 0%,${c1} 60%,rgba(0,0,0,0) 72%)"></div>`; $('#bgs').append(d); });
+
+/* character timeline: [start, pose, centerX, height] */
+const PT = [[0, 'b0', 225, 930]];
+let cur = -1, curT = 0;
+function poseIdx(t) { let i = 0; PT.forEach((p, j) => { if (t >= p[0]) i = j; }); return i; }
+function applyPose(i) {
+  if (i === cur) return; cur = i; curT = PT[i][0];
+  const [, k, cx, H] = PT[i], m = META[k], sc = H / m.h, W = m.w * sc, ch = $('#char');
+  ch.style.width = W + 'px'; ch.style.height = H + 'px'; ch.style.left = (cx - W / 2) + 'px'; ch.style.top = (1215 - H) + 'px';
+  const b = $('#cbase'); b.src = `assets/own_${k}.png`; b.style.cssText = `left:0;top:0;width:${W}px;height:${H}px`;
+  const mo = $('#cmouth'); mo.style.cssText = `left:${m.x * sc}px;top:${m.y * sc}px;width:${m.mw * sc}px;height:${m.mh * sc}px;display:none`;
+  ch.dataset.k = k;
+}
+/* mouth: 0 closed, 1 half, 2 open */
+let lastS = 2, hold = 0;
+const E = f => ENV[Math.max(0, f)] || 0;
+function mouth(t) {
+  const k = $('#char').dataset.k, m = META[k], f = Math.round(t * 30), v = (E(f - 1) + E(f) * 2 + E(f + 1)) / 4;
+  const talking = E(f) > .06 || E(f + 2) > .06 || E(f - 2) > .06;
+  let s = !talking ? (m.rev ? 0 : 2) : v < .12 ? 0 : v < .32 ? 1 : 2;
+  if (s !== lastS && hold < 1) { s = lastS; hold++; } else { hold = 0; lastS = s; }
+  const mo = $('#cmouth');
+  if (m.rev) { if (s === 0) mo.style.display = 'none'; else { mo.style.display = 'block'; mo.src = `assets/own_${k}_${s === 1 ? 'o1' : 'o2'}.png`; } }
+  else { if (s === 2) mo.style.display = 'none'; else { mo.style.display = 'block'; mo.src = `assets/own_${k}_m${s === 0 ? 0 : 1}.png`; } }
+}
+
+
+const RT = [[0, 'wave', 'happy'], [1.44, 'stress', 'sad'], [6.13, 'shrug', 'sad'], [8.6, 'cheer', 'grin', 1], [10.1, 'point', 'happy'], [12.1, 'pointUp', 'happy'],
+  [15.6, 'present', 'happy'], [20.8, 'point', 'happy'], [24.0, 'explain', 'happy'], [28.5, 'pointUp', 'happy'], [33.6, 'thumbs', 'grin'], [36.95, 'present', 'happy'],
+  [41.45, 'explain', 'happy'], [46.5, 'hips', 'happy'], [49.0, 'cheer', 'grin', 1], [50.6, 'thumbs', 'grin'], [53.7, 'wave', 'happy']];
+let rLast = 'closed', rHold = 0;
+function rigFrame(t) {
+  let i = 0; RT.forEach((r, j) => { if (t >= r[0]) i = j; });
+  const cur = RT[i], prev = RT[Math.max(0, i - 1)], k = i > 0 ? eio(P(t, cur[0], .35)) : 1;
+  let pose = GUY.lerpPose(GUY.POSES[prev[1]], GUY.POSES[cur[1]], k);
+  const f = Math.round(t * 30), v = (E(f - 1) + E(f) * 2 + E(f + 1)) / 4;
+  let m = v < .09 ? 'closed' : v < .22 ? 'mid' : v < .42 ? (E(f) - E(f - 2) < -.05 ? 'o' : 'mid') : 'wide';
+  if (m !== rLast && rHold < 1) { m = rLast; rHold++; } else { rHold = 0; rLast = m; }
+  if (cur[1] === 'wave' && k >= 1) { const w = Math.sin((t - cur[0]) * 9) * 14; pose = { L: pose.L, R: [pose.R[0], pose.R[1] + w] }; }
+  const blink = (t % 3.3) > 3.18 && !cur[3];
+  const jumping = cur[3] && t - cur[0] < 1.4;
+  const el = document.getElementById('rig');
+  el.innerHTML = GUY.defs + GUY.draw({ pose, mood: cur[2], mouth: m, blink, sweat: cur[2] === 'sad', jump: jumping });
+  const intro = eb(P(t, 0, .4)), hopK = Math.sin(P(t - cur[0], 0, .3) * Math.PI) * (i > 0 ? 1 : 0);
+  const jy = jumping ? Math.abs(Math.sin((t - cur[0]) * 6.5)) * 80 : 0;
+  el.style.transform = `translate(0px, ${(1 - intro) * 90 - hopK * 18 - jy}px) scale(${lerp(.85, 1, intro)})`;
+  el.style.opacity = cl(P(t, 0, .4) * 4);
+}
+
+/* icons (hand-drawn style svg) */
+const S = `stroke="${NAVY}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+const ICON = {
+  qr: `<rect x="10" y="10" width="30" height="30" ${S}/><rect x="60" y="10" width="30" height="30" ${S}/><rect x="10" y="60" width="30" height="30" ${S}/><rect x="20" y="20" width="10" height="10" fill="${NAVY}"/><rect x="70" y="20" width="10" height="10" fill="${NAVY}"/><rect x="20" y="70" width="10" height="10" fill="${NAVY}"/><path d="M60 60 h12 M84 60 v12 M60 78 v12 M72 84 h18" ${S}/>`,
+  menu: `<rect x="18" y="8" width="64" height="84" rx="8" ${S}/><path d="M32 30 h36 M32 50 h36 M32 70 h24" ${S}/>`,
+  phone: `<rect x="26" y="6" width="48" height="88" rx="10" ${S}/><path d="M44 82 h12" ${S}/><rect x="34" y="18" width="32" height="50" rx="4" fill="${YEL}"/>`,
+  chef: `<path d="M28 58 Q8 40 26 26 Q32 6 50 12 Q68 6 74 26 Q92 40 72 58 Z" ${S} fill="#fff"/><rect x="30" y="58" width="40" height="26" rx="4" ${S}/>`,
+  bell: `<path d="M18 74 Q22 34 50 30 Q78 34 82 74 Z" fill="${YEL}" ${S.replace('fill="none"', '')}/><path d="M10 78 h80 M50 30 v-10" ${S}/><circle cx="50" cy="16" r="5" fill="${NAVY}"/>`,
+  table: `<path d="M10 40 h80 M22 40 v46 M78 40 v46 M10 40 l10 -14 h60 l10 14" ${S}/>`,
+  receipt: `<path d="M24 8 h52 v84 l-9 -7 l-9 7 l-8 -7 l-9 7 l-8 -7 l-9 7 Z" ${S} fill="#fff"/><path d="M36 30 h28 M36 46 h28 M36 62 h18" ${S}/>`,
+  users: `<circle cx="36" cy="34" r="12" ${S}/><circle cx="66" cy="34" r="12" ${S}/><path d="M14 80 Q36 52 58 80 M48 80 Q66 56 88 80" ${S}/>`,
+  chart: `<path d="M12 88 h78" ${S}/><rect x="20" y="56" width="14" height="30" fill="${NAVY}"/><rect x="44" y="40" width="14" height="46" fill="${NAVY}"/><rect x="68" y="22" width="14" height="64" fill="${YEL}" stroke="${NAVY}" stroke-width="5"/><path d="M14 46 L40 28 L60 36 L88 12" ${S} stroke="#e5484d"/>`,
+  clock: `<circle cx="50" cy="50" r="38" ${S}/><path d="M50 26 v26 l16 10" ${S}/>`,
+  paper: `<path d="M26 8 h36 l14 14 v70 h-50 Z" ${S} fill="#fff"/><path d="M36 40 h30 M36 56 h30 M36 72 h20" ${S}/>`,
+  x: `<path d="M24 24 L76 76 M76 24 L24 76" stroke="#e5484d" stroke-width="12" stroke-linecap="round"/>`,
+  check: `<circle cx="50" cy="50" r="40" fill="#5fcf86" ${S.replace('fill="none"', '')}/><path d="M30 52 l14 14 l26 -30" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+  tablet: `<rect x="10" y="18" width="80" height="62" rx="8" ${S}/><rect x="20" y="28" width="26" height="18" fill="${YEL}"/><rect x="54" y="28" width="26" height="18" fill="${YEL}"/><rect x="20" y="52" width="26" height="18" fill="${YEL}"/>`,
+  laptop: `<rect x="18" y="18" width="64" height="44" rx="5" ${S}/><path d="M6 76 h88 l-8 -12 h-72 Z" ${S}/>`,
+  gear: `<circle cx="50" cy="50" r="14" ${S}/><path d="M50 10 v14 M50 76 v14 M10 50 h14 M76 50 h14 M22 22 l10 10 M68 68 l10 10 M78 22 l-10 10 M22 78 l10 -10" ${S}/>`,
+  noapp: `<rect x="28" y="10" width="44" height="80" rx="10" ${S}/><path d="M50 34 v26 M40 50 l10 10 l10 -10" ${S}/><path d="M12 12 L88 88" stroke="#e5484d" stroke-width="12" stroke-linecap="round"/>`,
+  restaurant: `<path d="M14 40 h72 l-6 -20 h-60 Z" fill="${YEL}" ${S.replace('fill="none"', '')}/><rect x="20" y="40" width="60" height="46" ${S}/><rect x="42" y="58" width="16" height="28" ${S}/>`,
+  pos: `<rect x="14" y="14" width="72" height="54" rx="8" ${S}/><path d="M30 86 h40 M50 68 v18" ${S}/><path d="M30 46 Q50 22 70 46 Z" fill="${YEL}" ${S.replace('fill="none"', '')}/>`,
+};
+const IT = {};
+function add(id, html, x, y, w, h, cls = '') { const d = document.createElement('div'); d.className = 'it ' + cls; d.id = id; d.style.cssText += `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; d.innerHTML = html; $('#items').append(d); IT[id] = d; return d; }
+const icon = (id, name, x, y, s = 130) => add(id, `<div class="ic"><svg viewBox="0 0 100 100"><g filter="url(#boil)">${ICON[name]}</g></svg></div>`, x, y, s, s);
+const card = (id, src, x, y, w, h) => add(id, `<div class="card" style="width:100%;height:100%"><img src="assets/${src}"></div>`, x, y, w, h);
+const bub = (id, txt, x, y, w, rtl = 0) => add(id, `<div class="bubble" style="${rtl ? 'direction:rtl' : ''}">${txt}</div>`, x, y, w, 90);
+
+// ---- items (right side x 430..1060, y 300..1200) ----
+const pp = (id, o, x, y, w = 170) => { const W = w * 1.3; return add(id, person(o), x - .15 * w, y - .3 * w * 1.9, W, W * 380 / 200); };
+card('restaurant', 'restaurant.png', 450, 380, 600, 720);
+pp('c_wave', { pose: 'wave' }, 830, 760, 150);
+// problem
+pp('pr_cust1', { pose: 'angry', mood: 'sad', angryBrows: true }, 460, 720, 150);
+pp('pr_cust2', { pose: 'shrug', mood: 'sad' }, 640, 720, 150);
+pp('pr_waiter', { pose: 'stressed', mood: 'sad', sweat: true, apron: true }, 820, 690, 170);
+add('pr_b1', `<div class="bubble" style="font-size:38px">⏳ ...!</div>`, 440, 520, 190, 80);
+add('pr_b2', `<div class="bubble" style="font-size:38px">🍔 ?</div>`, 640, 520, 160, 80);
+icon('p_paper', 'paper', 470, 340, 120); icon('p_table', 'table', 620, 340, 120); icon('p_chef', 'chef', 770, 340, 120); icon('p_clock', 'clock', 920, 340, 120);
+icon('x1', 'x', 500, 370, 70); icon('x2', 'x', 650, 370, 70); icon('x3', 'x', 800, 370, 70); icon('x4', 'x', 950, 370, 70);
+card('pile', 'prop_pile.png', 470, 500, 420, 290);
+pp('pr_tired', { pose: 'stressed', mood: 'sad', sweat: true, apron: true }, 870, 760, 160);
+// logo moment
+pp('h1', { pose: 'happy', mood: 'grin' }, 470, 830, 140); pp('h2', { pose: 'happy', mood: 'grin', apron: true }, 640, 830, 140); pp('h3', { pose: 'happy', mood: 'grin', hat: true }, 810, 830, 140);
+// QR
+card('qtable', 'prop_table.png', 450, 360, 600, 380);
+pp('q_cust', { pose: 'phone', item: 'phone', sit: true }, 470, 790, 190);
+icon('q1', 'qr', 900, 780, 130);
+card('qscan', 'prop_qrphones.png', 450, 360, 600, 330);
+icon('q2', 'menu', 700, 800, 130); icon('q3', 'check', 870, 800, 130);
+add('noapp', `<div class="ic" style="border-radius:28px"><svg viewBox="0 0 100 100"><g filter="url(#boil)">${ICON.noapp}</g></svg></div>`, 880, 980, 140, 140);
+bub('sent', '✓ Order sent!', 660, 720, 340);
+// kitchen
+pp('k_cust', { pose: 'phone', item: 'phone' }, 440, 760, 160);
+card('kitchen', 'prop_kitchen.png', 620, 330, 430, 330);
+pp('k_chef', { pose: 'thumbs', hat: true, mood: 'grin' }, 860, 700, 170);
+icon('k_bell', 'bell', 640, 700, 120);
+add('kline', `<svg viewBox="0 0 1080 1920" style="width:100%;height:100%" overflow="visible"><path id="kpath" d="M540 790 Q560 660 700 640" fill="none" stroke="${NAVY}" stroke-width="7" stroke-dasharray="18 14" stroke-linecap="round"/><circle id="kdot" r="15" fill="${YEL}" stroke="${NAVY}" stroke-width="5"/></svg>`, 0, 0, 1080, 1920);
+IT.kline.style.transformOrigin = '0 0';
+// waiter
+const TB = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'];
+TB.forEach((n, i) => add('t' + i, `<div class="card" style="width:100%;height:100%;font-weight:1000;font-size:44px;padding:0">${n}</div>`, 470 + (i % 3) * 195, 340 + Math.floor(i / 3) * 130, 160, 105));
+pp('w_waiter', { pose: 'tablet', item: 'tablet', apron: true }, 460, 640, 200);
+card('w_receipt', 'prop_receipt.png', 700, 640, 300, 240);
+pp('w_cust', { pose: 'thumbs', item: 'cash' }, 880, 820, 150);
+// dashboard
+card('rev', 'prop_revenue.png', 480, 340, 300, 310);
+icon('d_chart', 'chart', 830, 360, 140); icon('d_menu', 'menu', 830, 520, 140);
+icon('d_users', 'users', 480, 700, 130); icon('d_gear', 'gear', 640, 700, 130); icon('d_stock', 'tablet', 800, 700, 130);
+bub('all', '📱 تطبيق كتشوف فيه كلشي', 450, 880, 580, 1);
+pp('d_rel', { pose: 'thumbs', mood: 'grin', shirt: '#9fc0ff' }, 880, 820, 150);
+// converge
+const ALL = ['qr', 'pos', 'chef', 'table', 'users', 'chart', 'receipt', 'phone'];
+ALL.forEach((n, i) => icon('a' + i, n, 0, 0, 130));
+// final
+add('logo', `<svg viewBox="0 0 520 360" style="width:100%;height:100%" overflow="visible"><g filter="url(#boil)">
+  <path id="lg1" d="M150 120 Q260 10 370 120 Z" fill="none" stroke="${NAVY}" stroke-width="10" stroke-linejoin="round"/>
+  <path id="lg1f" d="M150 120 Q260 10 370 120 Z" fill="${YEL}" opacity="0"/>
+  <circle id="lg2" cx="260" cy="48" r="13" fill="${YEL}" stroke="${NAVY}" stroke-width="8"/>
+  <path id="lg3" d="M120 126 L400 126" stroke="${NAVY}" stroke-width="12" stroke-linecap="round"/>
+  <text id="lgt" x="260" y="258" text-anchor="middle" font-family="Cairo" font-weight="1000" font-size="150" fill="${NAVY}" letter-spacing="6">POS</text>
+  <path id="lg5" d="M90 300 Q260 278 430 296" fill="none" stroke="${YEL}" stroke-width="14" stroke-linecap="round"/>
+  <text id="lgb" x="260" y="352" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="42" fill="#5b6c96" letter-spacing="8">by COBRAX</text></g></svg>`, 490, 330, 520, 360);
+add('tag', `<div style="text-align:center;font-weight:900;font-size:56px;color:${NAVY};direction:ltr;line-height:1.2">Your Restaurant,<br>One System.</div>`, 450, 730, 600, 150);
+const FEAT = ['📱 QR Menu', '🍳 Kitchen', '🧾 Waiter', '📊 Dashboard'];
+FEAT.forEach((f, i) => add('f' + i, `<div class="bubble" style="font-size:36px">${f}</div>`, 460 + (i % 2) * 300, 900 + Math.floor(i / 2) * 100, 290, 80));
+add('wa', `<div style="width:100%;height:100%;border-radius:60px;background:#25d366;border:6px solid ${NAVY};box-shadow:7px 7px 0 ${NAVY};display:flex;align-items:center;justify-content:center;gap:14px;font-weight:900;font-size:40px;color:#fff;white-space:nowrap;direction:rtl"><svg viewBox="0 0 24 24" style="width:48px;height:48px;flex:none"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>راسلنا فالواتساب</div>`, 470, 1110, 560, 110);
+const CONF = []; const cc = ['#ffd25a', '#5b8cff', '#ff7a7a', '#5fcf86', '#b28bff'];
+for (let i = 0; i < 50; i++) { const d = document.createElement('div'); d.className = 'conf'; d.style.background = cc[i % 5]; $('#confs').append(d); CONF.push({ el: d, a: -Math.PI / 2 + (Math.random() - .5) * 2.6, v: 800 + Math.random() * 700, r: Math.random() * 720, s: .6 + Math.random() * .7 }); }
+function confetti(t, ox, oy) { CONF.forEach(c => { if (t < 0 || t > 1.8) return; c.el.style.display = 'block'; const x = ox + Math.cos(c.a) * c.v * t, y = oy + Math.sin(c.a) * c.v * t + 1300 * t * t; c.el.style.transform = `translate(${x}px,${y}px) rotate(${c.r * t}deg) scale(${c.s})`; c.el.style.opacity = 1 - P(t, 1.2, .6); }); }
+
+function pop(id, t, a, d = .3, o = {}) {
+  const el = IT[id], k = P(t, a, d); if (k <= 0) return; el.style.display = 'block';
+  const e = eb(k), sq = Math.sin(k * Math.PI) * .14;
+  el.style.transform = `translate(${(o.x || 0) * (1 - e)}px,${(o.y ?? 50) * (1 - e)}px) scale(${lerp(o.s ?? .2, 1, e) * (1 + sq)},${lerp(o.s ?? .2, 1, e) * (1 - sq)}) rotate(${(o.r ?? 10) * (1 - e)}deg)`; el.style.opacity = cl(k * 4);
+}
+function out(id, t, a, d = .18) { const el = IT[id]; if (el.style.display !== 'block') return; const k = P(t, a, d); if (k <= 0) return; el.style.opacity = 1 - k; el.style.transform = `scale(${1 - .4 * k})`; if (k >= 1) el.style.display = 'none'; }
+const bob = (id, t, a = 6, s = 2.2) => { IT[id].style.translate = `0 ${Math.sin(t * s + id.length) * a}px`; };
+const hop = (id, t, a = 14, s = 7) => { IT[id].style.translate = `0 ${-Math.abs(Math.sin(t * s + id.length)) * a}px`; };
+const wob = (id, t, a = 4, s = 5) => { IT[id].style.rotate = `${Math.sin(t * s + id.length) * a}deg`; };
+function walk(id, t, a, from, d = .5) { const el = IT[id], k = P(t, a, d); if (k <= 0) return; el.style.display = 'block'; el.style.opacity = 1; el.style.transform = `translateX(${from * (1 - eo(k))}px)`; el.style.translate = `0 ${-Math.abs(Math.sin(t * 16)) * 8 * (k < 1 ? 1 : 0)}px`; }
+function seq(ids, t, a, gap = .09, o) { ids.forEach((id, i) => { pop(id, t, a + i * gap, .28, o); bob(id, t, 5); }); }
+function drawLogo(t, a, x, y, sc) {
+  const lg = IT.logo; if (t < a) return; lg.style.display = 'block'; lg.style.opacity = 1; lg.style.left = x + 'px'; lg.style.top = y + 'px';
+  lg.style.transform = `scale(${lerp(.4, 1, eb(P(t, a, .35))) * sc})`;
+  const d = (id, st, dur) => { const p = document.getElementById(id); const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L * (1 - eio(P(t, st, dur))); };
+  d('lg1', a + .05, .35); d('lg3', a + .3, .2); d('lg5', a + .8, .3);
+  document.getElementById('lg1f').setAttribute('opacity', P(t, a + .35, .2)); document.getElementById('lg2').style.opacity = P(t, a + .3, .1);
+  document.getElementById('lgt').style.clipPath = `inset(0 ${(1 - eo(P(t, a + .4, .4))) * 100}% 0 0)`;
+  document.getElementById('lgb').style.opacity = P(t, a + .9, .3);
+}
+function scene(t) {
+  if (t < 1.4) { pop('restaurant', t, .2, .3, { y: 80 }); bob('restaurant', t, 3, 1.6); }
+  else if (t < 6.1) {
+    seq(['p_paper', 'p_table', 'p_chef', 'p_clock'], t, 2.2, .45);
+    ['x1', 'x2', 'x3', 'x4'].forEach((id, i) => pop(id, t, 2.5 + i * .45, .2, { s: .1, r: 0 }));
+    walk('pr_cust1', t, 1.5, 300, .4); if (t > 1.9) wob('pr_cust1', t, 3, 8);
+    walk('pr_cust2', t, 1.65, 300, .4); if (t > 2.05) wob('pr_cust2', t, 3, 6);
+    pop('pr_waiter', t, 1.8, .28); if (t > 2.1) { hop('pr_waiter', t, 10, 9); wob('pr_waiter', t, 5, 9); }
+    pop('pr_b1', t, 3.0, .25, { y: 20 }); bob('pr_b1', t, 4, 3); pop('pr_b2', t, 3.4, .25, { y: 20 }); bob('pr_b2', t, 4, 3);
+  }
+  else if (t < 8.6) { pop('pile', t, 6.15, .3, { y: 90 }); IT.pile && t > 6.15 && wob('pile', t, 1.5, 9); pop('pr_tired', t, 6.35, .28); if (t > 6.6) wob('pr_tired', t, 4, 7); }
+  else if (t < 12.1) { drawLogo(t, 8.75, 490, 360, .95); confetti(t - 8.8, 760, 600); ['h1', 'h2', 'h3'].forEach((id, i) => { pop(id, t, 9.1 + i * .12, .28); if (t > 9.4) hop(id, t, 26, 8); }); if (t > 11.85) IT.logo.style.opacity = 1 - P(t, 11.85, .2); }
+  else if (t < 20.8) {
+    if (t < 15.6) { pop('qtable', t, 12.25, .3, { y: 70 }); walk('q_cust', t, 12.5, 400, .45); pop('q1', t, 13.6, .28); bob('q1', t); }
+    else { pop('qscan', t, 15.65, .3, { y: 70 }); bob('qscan', t, 4); IT.q_cust.style.display = 'block'; IT.q_cust.style.opacity = 1;
+      if (t < 17.8) { pop('q2', t, 15.9, .28); bob('q2', t); } else { pop('q3', t, 17.85, .28); bob('q3', t); }
+      pop('sent', t, 17.95, .28, { y: 30, s: .3 }); if (t > 19.1) out('sent', t, 19.1); pop('noapp', t, 19.2, .3, { s: .1 }); bob('noapp', t, 6); }
+  }
+  else if (t < 28.5) {
+    pop('k_cust', t, 21.0, .28); pop('kitchen', t, 21.15, .3, { y: 60 }); bob('kitchen', t, 4);
+    const L = IT.kline; if (t > 21.5) { L.style.display = 'block'; L.style.transform = 'none'; L.style.opacity = 1; const p = document.getElementById('kpath'); const len = p.getTotalLength(); p.style.strokeDashoffset = -t * 90;
+      const kk = P(t, 21.6, .8); const pt = p.getPointAtLength(len * kk); const dt = document.getElementById('kdot'); dt.setAttribute('cx', pt.x); dt.setAttribute('cy', pt.y); dt.style.opacity = kk < 1 ? 1 : 0; }
+    pop('k_bell', t, 22.4, .25, { s: .1 }); if (t > 22.4) IT.k_bell.style.rotate = `${Math.sin(t * 22) * 12 * Math.max(0, 1 - (t - 22.4))}deg`;
+    pop('k_chef', t, 22.7, .3); if (t > 23) hop('k_chef', t, 12, 5);
+  }
+  else if (t < 36.95) {
+    TB.forEach((n, i) => { pop('t' + i, t, 28.7 + i * .08, .25); bob('t' + i, t, 4); });
+    if (t > 31.95) { const k = Math.sin(P(t, 31.95, .3) * Math.PI); IT.t1.firstChild.style.background = YEL; IT.t1.style.scale = 1 + .15 * k; }
+    pop('w_waiter', t, 29.3, .3); if (t > 29.6) bob('w_waiter', t, 4, 3);
+    pop('w_receipt', t, 33.7, .3, { y: -60, r: -14 }); wob('w_receipt', t, 2, 2);
+    walk('w_cust', t, 34.3, 300, .4); if (t > 34.7) hop('w_cust', t, 10, 6);
+  }
+  else if (t < 46.5) {
+    pop('rev', t, 37.2, .3, { y: 60 }); bob('rev', t, 5);
+    seq(['d_chart', 'd_menu'], t, 38.0, .2);
+    if (t > 41.45) { seq(['d_users', 'd_gear', 'd_stock'], t, 41.55, .15); pop('all', t, 43.8, .3, { y: 30, s: .3 }); bob('all', t, 4); }
+  }
+  else if (t < 49.0) {
+    const n = ALL.length;
+    ALL.forEach((nm, i) => { const el = IT['a' + i], ang = i / n * Math.PI * 2 - Math.PI / 2; const kIn = eb(P(t, 46.6 + i * .06, .3)), kC = eio(P(t, 48.2, .5));
+      el.style.display = 'block'; el.style.opacity = cl(kIn * 3) * (1 - P(t, 48.6, .15));
+      const cx = 745 + Math.cos(ang) * 250 * (1 - kC), cy = 700 + Math.sin(ang) * 330 * (1 - kC);
+      el.style.left = (cx - 65) + 'px'; el.style.top = (cy - 65) + 'px'; el.style.transform = `scale(${lerp(.2, 1, kIn) * (1 - .7 * kC)}) rotate(${Math.sin(t * 4 + i) * 6}deg)`; });
+  }
+  else {
+    drawLogo(t, 49.0, 490, 330, .95); if (t > 50) IT.logo.style.translate = `0 ${Math.sin(t * 2) * 5}px`;
+    confetti(t - 49.05, 750, 560);
+    pop('tag', t, 49.9, .3, { y: 30, s: .4 });
+    FEAT.forEach((f, i) => { pop('f' + i, t, 50.9 + i * .15, .28); bob('f' + i, t, 4); });
+    pop('wa', t, 52.6, .35, { y: 60, s: .3 }); if (t > 53) IT.wa.style.scale = 1 + .05 * Math.sin((t - 53) * 6);
+  }
+}
+
+/* headline */
+const HEADS = [[0.3, 8.4, ['Running', 'a', 'Restaurant?'], [2]], [12.2, 20.6, ['Scan.', 'Choose.', 'Order.'], [0, 1, 2], [12.3, 15.7, 16.9]], [21.0, 28.3, ['Smart', 'Kitchen'], [0, 1]], [28.6, 36.8, ['Tables.', 'Orders.', 'Staff.'], [0, 1, 2], [28.6, 31.9, 33.6]], [37.1, 46.3, ['See', 'Everything'], [1]]];
+let hi = -1;
+function heads(t) {
+  const i = HEADS.findIndex(h => t >= h[0] && t < h[1]); const el = $('#head');
+  if (i !== hi) { hi = i; el.innerHTML = i < 0 ? '' : HEADS[i][2].map((w, j) => `<span class="${HEADS[i][3].includes(j) ? 'h' : ''}">${w}</span>`).join(' '); }
+  if (i < 0) return; const h = HEADS[i];
+  [...el.children].forEach((s, j) => { const st = h[4] ? h[4][j] : h[0] + j * .1; const k = P(t, st, .25), e = eb(k); s.style.opacity = cl(k * 4); s.style.transform = `translateY(${(1 - e) * -40}px) scale(${lerp(.3, 1, e)}) rotate(${(j % 2 ? 1 : -1) * 1.5}deg)`; s.style.setProperty('--k', eo(P(t, st + .12, .25))); });
+  el.style.opacity = t > h[1] - .18 ? 1 - P(t, h[1] - .18, .18) : 1;
+}
+let ci = -1;
+function caps(t) {
+  const cap = $('#cap'); const i = CAPS.findIndex(c => t >= c[1] && t < c[2]);
+  if (i !== ci) { ci = i; cap.innerHTML = i < 0 ? '' : CAPS[i][0].map(w => `<span class="w${w[2] ? ' hl' : ''}">${w[0]}</span>`).join(' '); }
+  if (i >= 0) [...cap.children].forEach((el, j) => { const w = CAPS[i][0][j], k = P(t, w[1] - .05, .18), e = eb(k); el.style.opacity = cl(k * 3); el.style.transform = `translateY(${(1 - e) * 30}px) scale(${lerp(.5, 1, e)})`; if (w[2]) el.style.setProperty('--k', eo(P(t, w[1] + .04, .2))); });
+}
+const gc = $('#grain').getContext('2d'), gim = gc.createImageData(270, 480);
+function grain(f) { let s = f * 9301 + 7; const d = gim.data; for (let i = 0; i < d.length; i += 4) { s = (s * 16807) % 2147483647; const v = s % 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } gc.putImageData(gim, 0, 0); }
+
+window.seek = function (t) {
+  document.getElementById('boilT').setAttribute('seed', 1 + Math.floor(t * 8) % 4);
+  Object.values(IT).forEach(e => { e.style.display = 'none'; e.style.translate = ''; e.style.rotate = ''; e.style.scale = ''; });
+  CONF.forEach(c => c.el.style.display = 'none');
+  scene(t);
+  rigFrame(t);
+  // backgrounds
+  BGS.forEach(([a], i) => { document.getElementById('bg' + i).style.clipPath = i === 0 ? 'none' : `circle(${eio(P(t, a, .4)) * 125}% at 50% 45%)`; });
+  let lc = 0; BGS.forEach(([a]) => { if (t >= a) lc = a; });
+  const punch = 1 - P(t - lc, 0, .25);
+  $('#world').style.transform = `scale(${1 + .03 * punch * punch * (lc > 0 ? 1 : 0)})`;
+  heads(t); caps(t); grain(Math.floor(t * 12));
+};
+Promise.all([fetch('timeline_cobrax_pos.json').then(r => r.json()), fetch('own_meta.json').then(r => r.json())]).then(([j, m]) => { ENV = j.env; CAPS = j.caps; DUR = DEMO ? 12.0 : j.dur; window.DUR = DUR; META = m; return document.fonts.ready; }).then(() => { window.READY = 1; seek(0); });
+</script></body></html>

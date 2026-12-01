@@ -1,0 +1,21 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf)}
+body{margin:0;width:1080px;height:1920px;display:grid;grid-template-columns:1fr 1fr;font-family:Cairo}
+.p{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.p:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.75),transparent 60%)}
+.p svg{position:relative;width:300px;height:640px}
+.cap{position:relative;margin-top:10px;font-size:40px;font-weight:800;color:#1e2235;text-align:center;line-height:1.5}
+.hl{background:#7fe3ff;padding:0 10px;border-radius:6px;box-shadow:3px 3px 0 #1e2235}
+.prop{position:absolute}
+</style></head><body>
+<div class="p" style="background:#e8efff"><div id="c1"></div><div class="cap">عندك <span class="hl">بيزنس</span>؟</div></div>
+<div class="p" style="background:#e6f8fd"><div id="c2"></div><div class="cap">ولكن ما <span class="hl">كيلقاوكش</span>...</div></div>
+<div class="p" style="background:#efeaff"><div id="c3"></div><div class="cap">هنا كتجي <span class="hl">أوفيرا</span>!</div></div>
+<div class="p" style="background:#eaf7f1"><div id="c4"></div><div class="cap">سيت ويب <span class="hl">احترافية</span></div></div>
+<script src="character.js"></script><script>
+c1.innerHTML=character({pose:'wave',mouth:'grin',eyes:'happy'});
+c2.innerHTML=character({pose:'shrug',mouth:'sad',eyes:'wide',sweat:true});
+c3.innerHTML=character({pose:'cheer',mouth:'grin',eyes:'happy',sparkle:true});
+c4.innerHTML=character({pose:'point',mouth:'smile',eyes:'normal'});
+document.fonts.ready.then(()=>window.READY=1);
+</script></body></html>

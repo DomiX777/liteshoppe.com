@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ovyra resto doodle</title>
+<style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf);font-weight:200 1000}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fdf3e6;font-family:Cairo,'Noto Color Emoji',sans-serif;color:#1d2130}
+#stage{position:absolute;inset:0;overflow:hidden}
+#bgc{position:absolute;width:1300px;height:1300px;left:-110px;top:260px;border-radius:50%;background:radial-gradient(circle,#ffe7cc 0%,#fdeedd 55%,rgba(253,243,230,0) 72%)}
+.dots{position:absolute;border-radius:50%;border:5px solid #f6dcc0;opacity:.7}
+.scene{position:absolute;inset:0;display:none}
+.a{position:absolute;transform-origin:50% 100%}
+.a img,.a svg{width:100%;height:100%;display:block}
+.boil{filter:url(#boil)}
+#cap{position:absolute;left:40px;right:40px;top:1470px;text-align:center;font-weight:900;font-size:76px;line-height:1.45}
+#cap .w{display:inline-block;margin:0 .14em;opacity:0}
+#cap .hl{position:relative;z-index:0;padding:0 .18em}
+#cap .hl:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:.22em;bottom:.08em;background:#8fd3ff;border-radius:10px;transform:rotate(-1.5deg) scaleX(var(--k,1));transform-origin:right}
+.bubble{position:absolute;background:#fff;border:5px solid #1d2130;border-radius:28px;padding:14px 30px;font-weight:900;font-size:44px;white-space:nowrap}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:1000}
+.card{position:absolute;left:40px;top:590px;width:1000px;border:7px solid #1d2130;border-radius:28px;background:#fff;box-shadow:14px 14px 0 #1d2130;overflow:hidden;transform-origin:50% 50%}
+.card img{display:block;width:100%;height:auto;transform-origin:50% 50%}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgc"></div>
+  <div class="dots" style="width:90px;height:90px;left:40px;top:300px"></div>
+  <div class="dots" style="width:60px;height:60px;left:960px;top:420px"></div>
+  <div class="dots" style="width:70px;height:70px;left:930px;top:1360px"></div>
+  <div class="dots" style="width:46px;height:46px;left:70px;top:1300px"></div>
+
+  <!-- A: hook -->
+  <div class="scene" id="A">
+    <div class="a boil" id="A_char" style="left:30px;top:560px;width:450px;height:764px"><img src="assets/char_wave.png"></div>
+    <div class="a boil" id="A_rest" style="left:480px;top:640px;width:570px;height:680px"><img src="assets/restaurant.png"></div>
+  </div>
+  <!-- B: chaos -->
+  <div class="scene" id="B">
+    <div class="a boil" id="B_char" style="left:300px;top:560px;width:480px;height:770px"><img src="assets/char_confused.png"></div>
+    <div id="B_papers"></div>
+  </div>
+  <!-- C: tired -->
+  <div class="scene" id="C">
+    <div id="C_fall"></div>
+    <div class="a boil" id="C_char" style="left:150px;top:560px;width:780px;height:916px"><img src="assets/char_tired.png"></div>
+  </div>
+  <!-- D: ovyra arrives -->
+  <div class="scene" id="D">
+    <div class="big" id="D_word" style="top:330px;font-size:190px;color:#1d2130">كوبراكس!</div>
+    <svg class="a" id="D_burst" viewBox="-300 -300 600 600" style="left:240px;top:640px;width:600px;height:600px;transform-origin:50% 50%"><g class="boil" id="D_rays"></g></svg>
+    <div class="a boil" id="D_char" style="left:300px;top:600px;width:480px;height:796px"><img src="assets/char_jump.png"></div>
+  </div>
+  <!-- E: POS -->
+  <div class="scene" id="E">
+    <div class="a boil" id="E_char" style="left:10px;top:600px;width:400px;height:724px"><img src="assets/char_point.png"></div>
+    <div class="a" id="E_tab" style="left:430px;top:820px;width:620px;height:453px"></div>
+    <div class="a" id="E_hat" style="left:760px;top:380px;width:230px;height:250px"></div>
+    <div class="bubble" id="E_kit" style="left:735px;top:640px">الكوزينة</div>
+    <div class="a" id="E_ticket" style="left:0;top:0;width:110px;height:136px"></div>
+    <svg class="a" id="E_path" style="left:0;top:0;width:1080px;height:1920px;transform-origin:0 0" viewBox="0 0 1080 1920"><path id="E_dash" d="M720 830 C700 720 800 700 860 640" fill="none" stroke="#1d2130" stroke-width="6" stroke-dasharray="18 16" stroke-linecap="round" class="boil"/></svg>
+    <div class="bubble" id="E_tot" style="left:470px;top:1290px;font-size:54px">المجموع: <span style="direction:ltr;unicode-bidi:isolate;display:inline-block"><span id="E_num">0</span> DH</span> <span id="E_ok" style="color:#2f8a4b">✓</span></div>
+  </div>
+  <!-- F: QR menu -->
+  <div class="scene" id="F">
+    <div class="a" id="F_table" style="left:60px;top:860px;width:560px;height:470px"></div>
+    <div class="a" id="F_phone" style="left:120px;top:520px;width:260px;height:460px"></div>
+    <div class="bubble" id="F_ok" style="left:120px;top:420px;color:#2f8a4b">✓ الطلب وصل!</div>
+    <div class="a boil" id="F_char" data-base="scaleX(-1)" style="left:640px;top:600px;width:400px;height:724px"><img src="assets/char_point.png"></div>
+  </div>
+  <!-- G: website + delivery -->
+  <div class="scene" id="G">
+    <div class="a" id="G_lap" style="left:30px;top:700px;width:640px;height:470px"></div>
+    <div class="a boil" id="G_char" style="left:690px;top:600px;width:370px;height:747px"><img src="assets/char_phone.png"></div>
+    <div class="a" id="G_scoot" style="left:0;top:1200px;width:160px;height:160px;font-size:140px;line-height:1">🛵</div>
+    <div class="bubble" id="G_del" style="left:120px;top:560px">🍔 توصيل</div>
+  </div>
+  <!-- H: revenue -->
+  <div class="scene" id="H">
+    <div class="a boil" id="H_char" style="left:20px;top:570px;width:440px;height:747px"><img src="assets/char_wave.png"></div>
+    <div class="a" id="H_chart" style="left:470px;top:760px;width:580px;height:525px"></div>
+    <div class="bubble" id="H_dh" style="left:560px;top:620px;color:#2f8a4b;font-size:56px;direction:ltr">+ 12,450 DH</div>
+  </div>
+  <!-- I: CTA -->
+  <div class="scene" id="I">
+    <div class="big" id="I_word" style="top:300px;font-size:200px">كوبراكس</div>
+    <svg class="a" id="I_line" viewBox="0 0 600 60" style="left:240px;top:560px;width:600px;height:60px"><path id="I_ul" d="M10 40 Q150 10 300 34 T590 26" fill="none" stroke="#5b8cff" stroke-width="14" stroke-linecap="round" class="boil"/></svg>
+    <div class="a boil" id="I_char" style="left:340px;top:660px;width:400px;height:664px"><img src="assets/char_jump.png"></div>
+    <div class="a" id="I_wa" style="left:140px;top:1700px;width:800px;height:130px;transform-origin:50% 50%">
+      <div style="width:100%;height:100%;border-radius:70px;background:#25d366;border:6px solid #1d2130;box-shadow:8px 8px 0 #1d2130;display:flex;align-items:center;justify-content:center;gap:22px;font-weight:900;font-size:52px;color:#fff;white-space:nowrap">
+        <svg viewBox="0 0 24 24" style="width:62px;height:62px;flex:none"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>
+        راسلنا فالواتساب
+      </div>
+    </div>
+  </div>
+
+<div class="scene" id="P1"><div class="card"><img class="boil" src="assets/panel01.png"></div></div>
+<div class="scene" id="P2"><div class="card"><img class="boil" src="assets/panel02.png"></div></div>
+<div class="scene" id="P3"><div class="card"><img class="boil" src="assets/panel03.png"></div></div>
+<div class="scene" id="P4"><div class="card"><img class="boil" src="assets/panel04.png"></div></div>
+<div class="scene" id="P5"><div class="card"><img class="boil" src="assets/panel05.png"></div></div>
+<div class="scene" id="P6"><div class="card"><img class="boil" src="assets/panel06.png"></div></div>
+<div class="scene" id="P7"><div class="card"><img class="boil" src="assets/panel07.png"></div></div>
+<div class="scene" id="P8"><div class="card"><img class="boil" src="assets/panel08.png"></div></div>
+<div class="scene" id="P9"><div class="card"><img class="boil" src="assets/panel09.png"></div></div>
+<div class="scene" id="P10"><div class="card"><img class="boil" src="assets/panel10.png"></div></div>
+<div class="scene" id="P11"><div class="card"><img class="boil" src="assets/panel11.png"></div></div>
+<div class="scene" id="P12"><div class="card"><img class="boil" src="assets/panel12.png"></div></div>
+  <div id="cap"></div>
+  <div id="fade" style="position:absolute;inset:0;background:#fdf3e6;opacity:0;pointer-events:none"></div>
+</div>
+
+<script src="art.js"></script>
+<script>
+document.body.insertAdjacentHTML('afterbegin', ART.defs);
+const INK = '#1d2130';
+const $ = s => document.querySelector(s);
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const P = (t, a, d) => cl((t - a) / d);
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eb = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const DUR = 36.5;
+window.DUR = DUR;
+
+/* pop with squash & stretch; base transform kept via data-base */
+function pop(el, t, a, d = .55, o = {}) {
+  const k = P(t, a, d), e = eb(k), sq = Math.sin(k * Math.PI) * (o.squash ?? .12);
+  const y = (o.y ?? 80) * (1 - e), x = (o.x ?? 0) * (1 - e), s = lerp(o.s ?? .4, 1, e);
+  const base = el.dataset.base || '';
+  el.style.transform = `${base} translate(${x}px,${y}px) scale(${s * (1 + sq)},${s * (1 - sq)}) rotate(${(o.r || 0) * (1 - e)}deg)`;
+  el.style.opacity = cl(k * 3);
+}
+function idle(el, t, amp = 6, sp = 2.2, ph = 0) { el.style.translate = `0 ${Math.sin(t * sp + ph) * amp}px`; }
+
+/* ---------- captions ---------- */
+const CAPS = [
+  [[['عندك', .1], ['ريسطو', .44, 1], ['ولا', .78], ['كافي؟', 1.06, 1]], 0.05, 1.75],
+  [[['الكوموندات', 1.86], ['كتضيع', 2.62, 1]], 1.75, 3.45],
+  [[['والسرباية', 3.58], ['كيتلفو', 4.26, 1], ['بين', 4.8], ['الطوابل', 5.04]], 3.45, 6.0],
+  [[['والحسابات', 6.14], ['ديال', 6.72], ['آخر', 7.0], ['النهار', 7.3], ['صداع!', 8.12, 1]], 6.0, 8.95],
+  [[['هنا', 9.08], ['كتجي', 9.36], ['كوبراكس!', 9.7, 1]], 8.95, 10.4],
+  [[['سيستيم', 10.54], ['POS', 11.36, 1]], 10.4, 12.45],
+  [[['الكوموند', 12.6], ['كتمشي', 13.18], ['نيشان', 13.64, 1], ['للكوزينة', 14.1]], 12.45, 15.05],
+  [[['والكيصة', 15.18], ['كتحسب', 15.94], ['بوحدها', 16.44, 1]], 15.05, 17.2],
+  [[['مونيو', 17.32], ['QR', 18.08, 1]], 17.2, 18.95],
+  [[['الكليان', 19.04], ['كيسكانيو', 19.56, 1], ['وكيطلبو', 20.32], ['من', 20.88], ['الطابلة', 20.96]], 18.95, 21.85],
+  [[['سيت', 21.96], ['ويب', 22.2, 1], ['وتطبيق', 22.5], ['ديال', 23.04], ['التوصيل', 23.28, 1]], 21.85, 23.95],
+  [[['باش', 24.0], ['تبيع', 24.18], ['حتى', 24.48], ['برا', 24.84], ['الريسطو', 25.1, 1]], 23.95, 25.9],
+  [[['وتشوف', 25.98], ['المداخيل', 26.32, 1], ['ديالك', 26.92], ['من', 27.28], ['التيليفون', 27.46]], 25.9, 28.3],
+  [[['فأي', 28.38], ['وقت', 28.88, 1]], 28.3, 29.65],
+  [[['كوبراكس', 29.74, 1]], 29.65, 30.6],
+  [[['الريسطو', 30.68], ['ديالك', 31.06], ['بطريقة', 31.72], ['ذكية', 32.36, 1]], 30.6, 33.05],
+  [[['تواصل', 33.14, 1], ['معانا', 33.54], ['دابا!', 33.9]], 33.05, DUR],
+];
+const cap = $('#cap'); let capIdx = -1;
+function updateCaps(t) {
+  const i = CAPS.findIndex(c => t >= c[1] && t < c[2]);
+  if (i !== capIdx) {
+    capIdx = i;
+    cap.innerHTML = i < 0 ? '' : CAPS[i][0].map(w => `<span class="w${w[2] ? ' hl' : ''}">${w[0]}</span>`).join(' ');
+  }
+  if (i < 0) return;
+  [...cap.children].forEach((el, j) => {
+    const w = CAPS[i][0][j], k = P(t, w[1] - .05, .22), e = eb(k);
+    el.style.opacity = cl(k * 2.5);
+    el.style.transform = `translateY(${(1 - e) * 40}px) scale(${lerp(.6, 1, e)})`;
+    if (w[2]) el.style.setProperty('--k', eo(P(t, w[1] + .08, .3)));
+  });
+}
+
+/* ---------- build props ---------- */
+const papers = $('#B_papers');
+const PP = [[120, 520, -20], [820, 560, 18], [60, 980, 12], [880, 1000, -14], [200, 1250, 25], [800, 1260, -8], [480, 430, 6]];
+PP.forEach(([x, y, r], i) => { const d = document.createElement('div'); d.className = 'a'; d.style.cssText = `left:${x}px;top:${y}px;width:150px;height:186px;transform-origin:50% 50%`; d.innerHTML = i % 3 === 2 ? ticket(true) : ART.paper(r); papers.append(d); });
+const fall = $('#C_fall');
+for (let i = 0; i < 9; i++) { const d = document.createElement('div'); d.className = 'a'; d.style.cssText = `left:${60 + i * 110}px;top:0;width:110px;height:136px;transform-origin:50% 50%`; d.innerHTML = ART.paper((i * 37) % 50 - 25); d.dataset.sp = 260 + (i * 53) % 140; d.dataset.ph = (i * 0.37) % 1; fall.append(d); }
+
+function ticket(x) {
+  return `<svg viewBox="0 0 120 150" overflow="visible"><g filter="url(#boil)"><path d="M14 6 L106 6 L106 134 L96 144 L86 134 L76 144 L66 134 L56 144 L46 134 L36 144 L26 134 L14 144 Z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 34 L90 34 M30 58 L80 58 M30 82 L86 82" stroke="#9aa3b5" stroke-width="6" stroke-linecap="round"/>
+  ${x ? `<path d="M40 96 L80 128 M80 96 L40 128" stroke="#d94b4b" stroke-width="8" stroke-linecap="round"/>` : `<path d="M34 112 l14 14 l30 -30" fill="none" stroke="#2f8a4b" stroke-width="9" stroke-linecap="round"/>`}</g></svg>`;
+}
+$('#E_ticket').innerHTML = ticket(false);
+$('#E_tab').innerHTML = ART.tabletPOS();
+$('#E_hat').innerHTML = `<svg viewBox="0 0 230 250" overflow="visible"><g filter="url(#boil)"><path d="M40 120 Q8 70 54 50 Q66 6 116 18 Q164 4 178 50 Q224 66 192 120 Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><rect x="52" y="118" width="128" height="70" rx="6" fill="#fff" stroke="${INK}" stroke-width="6"/><path d="M90 132 L90 176 M116 130 L116 176 M142 132 L142 176" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M20 30 L4 14 M210 30 L226 14 M116 -6 L116 -26" stroke="#f2a516" stroke-width="9" stroke-linecap="round"/></g></svg>`;
+// QR table card
+let qr = ''; const R = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7);
+for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) { const corner = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5); if (corner ? ((x % 6 === 0 || x % 6 === 2 || y % 6 === 0 || y % 6 === 2) || (x % 6 === 1 && y % 6 === 1)) : R() > .5) qr += `<rect x="${x * 14}" y="${y * 14}" width="14" height="14" fill="${INK}"/>`; }
+$('#F_table').innerHTML = `<svg viewBox="0 0 560 470" overflow="visible"><g filter="url(#boil)">
+  <path d="M20 330 L540 330 L520 370 L40 370 Z" fill="#c98b5a" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M20 330 L540 330 L520 370 L40 370 Z" fill="url(#hBrown)"/>
+  <path d="M80 370 L80 460 M480 370 L480 460" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
+  <path d="M190 330 L230 110 L370 110 L410 330 Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+  <g transform="translate(237 150)">${qr}</g>
+  <text x="300" y="306" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="34" fill="${INK}">MENU</text>
+  <path d="M440 330 Q430 280 456 270 Q490 266 488 300 L484 330 Z" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M486 284 Q514 286 506 310 Q500 318 486 316" fill="none" stroke="${INK}" stroke-width="5"/>
+  <path d="M450 250 q8 -14 0 -28 M466 250 q8 -14 0 -28" fill="none" stroke="#9aa3b5" stroke-width="4" stroke-linecap="round"/></g></svg>`;
+$('#F_phone').innerHTML = `<svg viewBox="0 0 260 460" overflow="visible"><g filter="url(#boil)"><rect x="10" y="10" width="240" height="440" rx="36" fill="#fff" stroke="${INK}" stroke-width="7"/><rect x="28" y="52" width="204" height="356" rx="12" fill="#f5f8ff" stroke="${INK}" stroke-width="4"/><rect x="100" y="24" width="60" height="10" rx="5" fill="${INK}"/>
+  <path d="M60 110 L60 80 L90 80 M170 80 L200 80 L200 110 M200 300 L200 330 L170 330 M90 330 L60 330 L60 300" fill="none" stroke="#5b8cff" stroke-width="7" stroke-linecap="round"/>
+  <g transform="translate(77 141) scale(.84)">${qr}</g><rect id="F_scan" x="58" y="120" width="144" height="8" rx="4" fill="#38bdf8" opacity=".9"/></g></svg>`;
+$('#G_lap').innerHTML = ART.laptopSite();
+$('#H_chart').innerHTML = ART.chart();
+// rays for D
+$('#D_rays').innerHTML = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2; return `<path d="M${Math.cos(a) * 170} ${Math.sin(a) * 170} L${Math.cos(a) * 260} ${Math.sin(a) * 260}" stroke="${i % 2 ? '#f2a516' : '#5b8cff'}" stroke-width="16" stroke-linecap="round"/>`; }).join('');
+
+/* ---------- scenes ---------- */
+const SC = [
+  ['A', 0, 1.75], ['P1', 1.75, 6.0], ['P2', 6.0, 8.95], ['D', 8.95, 10.4], ['P3', 10.4, 11.5], ['P7', 11.5, 12.45],
+  ['P6', 12.45, 15.05], ['P8', 15.05, 17.2], ['P4', 17.2, 18.95], ['P5', 18.95, 21.85], ['P10', 21.85, 23.95], ['G', 23.95, 25.9],
+  ['P9', 25.9, 29.65], ['P11', 29.65, 30.6], ['P12', 30.6, 33.05], ['I', 33.05, DUR + 1],
+];
+window.CUTS = SC.slice(1).map(s => s[1]);
+
+function panelU(id, t, dur, n) {
+  const card = document.querySelector('#' + id + ' .card'), img = card.querySelector('img');
+  const k = P(t, 0, .45), e = eb(k), sq = Math.sin(k * Math.PI) * .08, rot = (n % 2 ? -1.6 : 1.6);
+  card.style.transform = `translate(${(n % 2 ? -1 : 1) * 160 * (1 - e)}px, ${60 * (1 - e)}px) scale(${lerp(.55, 1, e) * (1 + sq)}, ${lerp(.55, 1, e) * (1 - sq)}) rotate(${rot * e + (n % 2 ? -8 : 8) * (1 - e)}deg)`;
+  card.style.opacity = cl(k * 3);
+  card.style.translate = `0 ${Math.sin(t * 1.8) * 5}px`;
+  img.style.transform = `scale(${1.02 + .07 * cl(t / dur)}) translate(${(n % 3 - 1) * 10 * cl(t / dur)}px, 0)`;
+}
+const U = {
+  A(t) { pop($('#A_char'), t, .05, .6, { y: 120 }); pop($('#A_rest'), t, .35, .6, { y: 140, s: .3 }); idle($('#A_char'), t); $('#A_char').style.rotate = `${Math.sin(t * 6) * 2}deg`; },
+  B(t) {
+    pop($('#B_char'), t, 0, .5, { y: 60, s: .7 });
+    idle($('#B_char'), t, 5, 5);
+    [...papers.children].forEach((p, i) => { const k = eb(P(t, .15 + i * .14, .5)); const sp = (i % 2 ? 1 : -1) * 22;
+      p.style.transform = `translate(${(540 - PP[i][0]) * (1 - k) * .8}px,${(900 - PP[i][1]) * (1 - k) * .8}px) scale(${k}) rotate(${PP[i][2] + Math.sin(t * 3 + i) * sp}deg)`;
+      p.style.translate = `${Math.sin(t * 2 + i) * 14}px ${Math.cos(t * 2.4 + i) * 14}px`; p.style.opacity = cl(k * 2); });
+  },
+  C(t) {
+    pop($('#C_char'), t, 0, .5, { y: 40, s: .8, squash: .2 });
+    $('#C_char').style.translate = `0 ${Math.sin(t * 1.4) * 3}px`;
+    [...fall.children].forEach(p => { const y = ((t + +p.dataset.ph * 3) * +p.dataset.sp) % 1150 + 180; p.style.transform = `translate(0,${y}px) rotate(${Math.sin(t * 2 + +p.dataset.ph * 9) * 30}deg)`; p.style.opacity = .9; });
+  },
+  D(t) {
+    pop($('#D_char'), t, 0, .5, { y: 260, s: .5, squash: .25 });
+    $('#D_char').style.translate = `0 ${-Math.abs(Math.sin(t * 5)) * 40}px`;
+    pop($('#D_word'), t, .45, .45, { y: -60, s: .2, squash: .3 });
+    const b = $('#D_burst'); b.style.opacity = cl(P(t, .1, .3)); b.style.transform = `scale(${lerp(.3, 1, eo(P(t, .1, .5))) * (1 + .05 * Math.sin(t * 8))}) rotate(${t * 40}deg)`;
+  },
+  E(t) {
+    pop($('#E_char'), t, 0, .5, { x: -80, y: 40, s: .7 });
+    idle($('#E_char'), t, 5, 2);
+    pop($('#E_tab'), t, .3, .55, { y: 100, s: .5 });
+    $('#E_tab').style.translate = `0 ${Math.sin(t * 1.6) * 6}px`;
+    // taps on tiles at 14.4-15.3
+    const tiles = document.querySelectorAll('#E_tab .posT'), lines = document.querySelectorAll('#E_tab .posL');
+    tiles.forEach((el, i) => { const k = P(t, 2.65 + i * .18, .2); el.setAttribute('fill', k > 0 && k < 1 ? '#bfe0ff' : '#fff'); });
+    lines.forEach((el, i) => el.style.opacity = t > 2.7 + i * .2 ? 1 : 0);
+    // ticket flies to kitchen 3.5 -> 4.7
+    const tk = $('#E_ticket'), k = eio(P(t, 3.5, 1.1));
+    const x0 = 660, y0 = 860, x1 = 820, y1 = 500;
+    tk.style.transform = `translate(${lerp(x0, x1, k)}px,${lerp(y0, y1, k) - Math.sin(k * Math.PI) * 140}px) rotate(${k * 360}deg) scale(${lerp(.6, .8, k)})`;
+    tk.style.opacity = t > 3.45 && t < 4.75 ? 1 : 0;
+    const dash = $('#E_dash'); dash.style.opacity = cl(P(t, 3.4, .3)) * (1 - P(t, 6, .4)); dash.style.strokeDashoffset = -t * 60;
+    pop($('#E_hat'), t, 3.9, .5, { y: -40, s: .3 }); $('#E_hat').style.rotate = `${Math.sin(t * 7) * 4 * (t > 4.4 ? 1 : 0)}deg`;
+    pop($('#E_kit'), t, 4.1, .45, { y: 30, s: .5 });
+    pop($('#E_tot'), t, 5.5, .5, { y: 60, s: .5 });
+    $('#E_num').textContent = Math.round(155 * eo(P(t, 5.7, 1.1)));
+    $('#E_ok').style.opacity = t > 6.8 ? 1 : 0;
+  },
+  F(t) {
+    pop($('#F_char'), t, 0, .5, { x: 80, y: 40, s: .7 }); $('#F_char').dataset.base = 'scaleX(-1)';
+    idle($('#F_char'), t, 5, 2);
+    pop($('#F_table'), t, .2, .55, { y: 120, s: .5 });
+    pop($('#F_phone'), t, 1.9, .55, { y: -120, s: .5 });
+    $('#F_phone').style.translate = `${Math.sin(t * 2) * 6}px ${Math.sin(t * 1.5) * 8 + 90 * eio(P(t, 2.4, .8))}px`;
+    const sc = document.getElementById('F_scan'); if (sc) sc.setAttribute('y', 120 + (Math.sin(t * 5) * .5 + .5) * 190);
+    pop($('#F_ok'), t, 4.3, .45, { y: 40, s: .4 });
+  },
+  G(t) {
+    pop($('#G_lap'), t, 0, .55, { y: 100, s: .5 });
+    $('#G_lap').style.translate = `0 ${Math.sin(t * 1.6) * 6}px`;
+    pop($('#G_char'), t, .25, .5, { x: 80, y: 40, s: .7 }); idle($('#G_char'), t, 5, 2.4);
+    const sx = lerp(1200, -260, P(t, .1, 1.8)); $('#G_scoot').style.transform = `translate(${sx}px,${Math.abs(Math.sin(t * 14)) * -8}px)`;
+    pop($('#G_del'), t, .4, .45, { y: 30, s: .4 });
+  },
+  H(t) {
+    pop($('#H_char'), t, 0, .5, { y: 60, s: .7 }); idle($('#H_char'), t, 6, 2.2);
+    pop($('#H_chart'), t, .2, .5, { y: 80, s: .6 });
+    document.querySelectorAll('#H_chart .gbar').forEach((b, i) => { const h = +b.dataset.h, k = eb(P(t, .5 + i * .2, .5)); b.setAttribute('height', Math.max(0, h * k)); b.setAttribute('y', 330 - Math.max(0, h * k)); });
+    const ar = document.querySelector('#H_chart .garrow'); if (ar) { const L = ar.getTotalLength(); ar.style.strokeDasharray = L; ar.style.strokeDashoffset = L * (1 - eio(P(t, 1.2, 1))); }
+    pop($('#H_dh'), t, 1.8, .45, { y: 40, s: .4 });
+  },
+  I(t) {
+    pop($('#I_word'), t, 0, .55, { y: -60, s: .3, squash: .25 });
+    const ul = $('#I_ul'), L = ul.getTotalLength(); ul.style.strokeDasharray = L; ul.style.strokeDashoffset = L * (1 - eio(P(t, .4, .6)));
+    pop($('#I_char'), t, .3, .5, { y: 200, s: .5, squash: .25 });
+    $('#I_char').style.translate = `0 ${-Math.abs(Math.sin(t * 4)) * 26}px`;
+    pop($('#I_wa'), t, .9, .55, { y: 80, s: .4 });
+    if (t > 1.5) $('#I_wa').style.scale = 1 + .035 * Math.sin((t - 1.5) * 6);
+  },
+};
+
+SC.forEach(([id, a, b]) => { if (id[0] === 'P') U[id] = t => panelU(id, t, b - a, +id.slice(1)); });
+window.seek = function (t) {
+  // hand-drawn "boil": change noise seed ~8 times per second
+  document.getElementById('boilT').setAttribute('seed', 1 + Math.floor(t * 8) % 4);
+  SC.forEach(([id, a, b]) => {
+    const el = document.getElementById(id);
+    if (t < a || t >= b) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    U[id](t - a);
+    const out = P(t, b - .18, .18);
+    el.style.opacity = 1 - out; el.style.transform = `scale(${1 + out * .06})`;
+  });
+  updateCaps(t);
+  $('#bgc').style.transform = `scale(${1 + .03 * Math.sin(t * .8)}) rotate(${t * 3}deg)`;
+  $('#fade').style.opacity = P(t, DUR - .5, .5);
+};
+document.fonts.ready.then(() => { window.READY = true; seek(0); });
+</script>
+</body>
+</html>
