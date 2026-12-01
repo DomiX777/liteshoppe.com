@@ -43,19 +43,34 @@
     }
     return { bg: '#d3f0e2', tag: '✨ الحل', html: h, pose: lt < 1.9 ? 'point' : 'cheer', mood: 'happy' };
   };
-  // 4. tablet -> kitchen screen
+  // 4. main: cashier POS screen -> kitchen
   S.s04 = lt => {
     let h = '';
-    const items = [['🍲', 'Tajine poulet', 1.0], ['☕', '2 × Café', 1.5], ['🥗', 'Salade', 1.9]];
+    const P2 = [['🍲', 'Tajine', .5], ['☕', 'Café', .9], ['🥗', 'Salade', 1.3], ['🍔', 'Burger', 9], ['🥤', 'Jus', 9], ['🍰', 'Dessert', 9]];
+    h += box(460, 290, 600, 430, `<div style="width:100%;height:100%;background:${K};border-radius:26px;padding:14px;box-shadow:8px 8px 0 #0004"><div style="width:100%;height:100%;background:#fff;border-radius:16px;padding:14px;direction:ltr;display:flex;gap:12px">
+      <div style="flex:1.4;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${P2.map(([e, n, a]) => `<div style="border:3px solid ${K};border-radius:12px;text-align:center;font:800 18px Cairo;padding:6px 2px;background:${lt > a && lt < a + .35 ? '#ffc83d' : '#f6f7fb'}"><div style="font-size:34px">${e}</div>${n}</div>`).join('')}</div>
+      <div style="flex:1;border-left:3px dashed #c8cede;padding-left:10px;font:800 18px Cairo;color:#1d2a4d">🧾 Table 3${P2.filter(p => lt > p[2]).map(p => `<div style="margin-top:6px">${p[0]} ${p[1]}</div>`).join('')}
+      <div style="margin-top:10px;text-align:center;color:#fff;border-radius:10px;padding:6px;background:${lt > 2.1 ? '#3e9a52' : '#e0673f'}">${lt > 2.1 ? '✓ Cuisine' : '🍳 Envoyer'}</div></div></div></div>`, pst(lt, -.1, .3, 60));
+    h += chip(470, 240, '🧑‍💼 الكاشير', lt, 0, '#fff', '#1d2a4d', 30);
+    if (lt > 2.2) { const k = P(lt, 2.2, 1.2); h += box(lerp(720, 760, k), lerp(730, 770, k), 60, 60, `<div style="font-size:54px">⚡</div>`, `opacity:${1 - k * .3}`); }
+    h += box(560, 790, 440, 260, `<div style="width:100%;height:100%;background:#1f2f5c;border:6px solid ${K};border-radius:20px;box-shadow:8px 8px 0 ${K};padding:16px;direction:ltr;color:#fff">
+      <div style="font:900 26px Cairo;color:#ffc83d">🍳 CUISINE · #12 NEW</div><div style="font:800 26px Cairo;margin-top:8px">T3 · 🍲 Tajine · ☕ · 🥗</div><div style="font:800 24px Cairo;color:#5fcf86;margin-top:8px">⏱ 00:0${Math.max(0, Math.floor(lt - 3.0))}</div></div>`, pst(lt, 3.0, .3, 40));
+    ['❌ ورقة', '❌ خط خايب', '❌ غلط'].forEach((s, i) => { h += chip(470 + i * 200, 1100, s, lt, 6.2 + i * .9, '#fff', '#d94848', 32); });
+    return { bg: '#dde7fb', tag: '🧾 Caisse ➜ 🍳 Cuisine', html: h, pose: lt < 3 ? 'present' : lt < 6 ? 'pointUp' : 'thumbs', mood: 'happy' };
+  };
+  // 4b. optional waiter tablet -> kitchen screen
+  S.s04b = lt => {
+    let h = '';
+    const items = [['🍲', 'Tajine poulet', .7], ['☕', '2 × Café', 1.1], ['🥗', 'Salade', 1.5]];
     h += box(460, 300, 600, 400, `<div style="width:100%;height:100%;background:${K};border-radius:36px;padding:16px;box-shadow:8px 8px 0 #0004"><div style="width:100%;height:100%;background:#fff;border-radius:22px;padding:16px 20px;direction:ltr">
       <div style="font:900 28px Cairo;color:#5a7fd6">🧑‍🍳 Table 5 · Serveur: Yassine</div>
       ${items.map(([e, n, a]) => lt > a ? `<div style="display:flex;align-items:center;gap:12px;margin-top:10px;font:800 28px Cairo;color:#1d2a4d;border-bottom:2px dashed #c8cede;padding-bottom:6px"><span style="font-size:36px">${e}</span>${n}<span style="margin-left:auto;color:#3e9a52">+</span></div>` : '').join('')}
-      <div style="margin-top:16px;text-align:center;font:900 30px Cairo;color:#fff;border-radius:16px;padding:8px;background:${lt > 2.4 ? '#3e9a52' : '#5a7fd6'};transform:scale(${lt > 2.4 && lt < 2.7 ? .92 : 1})">${lt > 2.4 ? '✓ Envoyé' : 'Envoyer ➜'}</div></div></div>`, pst(lt, -.1, .3, 60));
-    if (lt > 2.5) { const k = P(lt, 2.5, 1.5); h += box(lerp(700, 760, k), lerp(720, 760, k), 60, 60, `<div style="font-size:54px">⚡</div>`, `opacity:${1 - k * .3}`); }
+      <div style="margin-top:16px;text-align:center;font:900 30px Cairo;color:#fff;border-radius:16px;padding:8px;background:${lt > 3.3 ? '#3e9a52' : '#5a7fd6'};transform:scale(${lt > 3.3 && lt < 3.6 ? .92 : 1})">${lt > 3.3 ? '✓ Envoyé' : 'Envoyer ➜'}</div></div></div>`, pst(lt, -.1, .3, 60));
+    if (lt > 3.4) { const k = P(lt, 3.4, 1.5); h += box(lerp(700, 760, k), lerp(720, 760, k), 60, 60, `<div style="font-size:54px">⚡</div>`, `opacity:${1 - k * .3}`); }
     h += box(560, 780, 440, 280, `<div style="width:100%;height:100%;background:#1f2f5c;border:6px solid ${K};border-radius:20px;box-shadow:8px 8px 0 ${K};padding:16px;direction:ltr;color:#fff">
-      <div style="font:900 26px Cairo;color:#ffc83d">🍳 CUISINE · #12 NEW</div><div style="font:800 26px Cairo;margin-top:8px">T5 · 🍲 Tajine · ☕☕ · 🥗</div><div style="font:800 24px Cairo;color:#5fcf86;margin-top:8px">⏱ 00:0${Math.max(0, Math.floor(lt - 4.1))}</div></div>`, pst(lt, 4.1, .3, 40));
-    ['❌ ورقة', '❌ خط خايب', '❌ غلط'].forEach((s, i) => { h += chip(470 + i * 200, 1100, s, lt, 6.9 + i * .95, '#fff', '#d94848', 32); });
-    return { bg: '#dde7fb', tag: '📱 Tablet ➜ 🍳 Kitchen', html: h, pose: lt < 4 ? 'present' : lt < 6.8 ? 'pointUp' : 'thumbs', mood: 'happy' };
+      <div style="font:900 26px Cairo;color:#ffc83d">🍳 CUISINE · #12 NEW</div><div style="font:800 26px Cairo;margin-top:8px">T5 · 🍲 Tajine · ☕☕ · 🥗</div><div style="font:800 24px Cairo;color:#5fcf86;margin-top:8px">⏱ 00:0${Math.max(0, Math.floor(lt - 3.8))}</div></div>`, pst(lt, 3.8, .3, 40));
+    h += chip(470, 1100, '➕ أوبسيون: إلا بغيتي', lt, .1, '#ffc83d', '#1d2a4d', 30);
+    return { bg: '#dde7fb', tag: '📱 Tablette (option)', html: h, pose: lt < 3.4 ? 'present' : 'thumbs', mood: 'happy' };
   };
   // 5. kitchen display with timers
   S.s05 = lt => {
@@ -87,14 +102,19 @@
     h += big(820, 920, '🍅', lt, 3.7, 130, `transform:rotate(${Math.sin(lt * 9) * 15}deg)`);
     return { bg: '#f3e2cf', tag: '📦 Stock Auto', html: h, pose: lt < 3.4 ? 'present' : 'pointUp', mood: 'happy' };
   };
-  // 8. owner at the beach
+  // 8. owner apps: money in / out
   S.s08 = lt => {
     let h = '';
-    h += box(520, 330, 320, 560, `<div style="width:100%;height:100%;background:#fff;border:7px solid ${K};border-radius:44px;box-shadow:8px 8px 0 ${K};padding:40px 20px;direction:ltr"><div style="font:900 26px Cairo;color:#3e9a52">📈 Aujourd'hui</div><div style="font:1000 52px Cairo;color:#1d2a4d">${Math.round(lerp(3200, 9840, eo(P(lt, .8, 4)))).toLocaleString('en')} DH</div>
-      <div style="display:flex;gap:10px;align-items:flex-end;height:220px;margin-top:20px">${[50, 80, 60, 110, 140, 190].map((v, i) => `<div style="flex:1;height:${v * eo(P(lt, .8 + i * .2, .4))}px;background:${HD.PAL.green[0]};border:4px solid ${K};border-radius:6px"></div>`).join('')}</div></div>`, pst(lt, .2, .3, 60));
-    h += big(840, 300, '🏖️', lt, .1, 130); h += big(860, 560, '🍹', lt, .6, 110); h += big(860, 760, '😎', lt, 1.2, 110);
-    h += chip(520, 940, '⏱ دقيقة بدقيقة', lt, 4.3, '#ffc83d', '#1d2a4d', 34);
-    return { bg: '#d8f3ef', tag: '📱 Owner App', html: h, pose: lt < 2 ? 'hips' : 'thumbs', mood: 'happy' };
+    const inV = Math.round(lerp(0, 12450, eo(P(lt, 3.0, 2.0)))), outV = Math.round(lerp(0, 3180, eo(P(lt, 4.6, 1.6))));
+    h += box(500, 320, 340, 600, `<div style="width:100%;height:100%;background:#fff;border:7px solid ${K};border-radius:44px;box-shadow:8px 8px 0 ${K};padding:40px 20px;direction:ltr">
+      <div style="font:900 26px Cairo;color:#5a7fd6">📱 Koprax · Patron</div>
+      <div style="margin-top:16px;border:3px solid ${K};border-radius:14px;padding:10px;background:#dff3e1"><div style="font:800 20px Cairo;color:#2f7a43">⬇️ Entrées</div><div style="font:1000 40px Cairo;color:#2f7a43">+${inV.toLocaleString('en')} DH</div></div>
+      <div style="margin-top:12px;border:3px solid ${K};border-radius:14px;padding:10px;background:#fde0e0;opacity:${cl((lt - 4.5) * 3)}"><div style="font:800 20px Cairo;color:#d94848">⬆️ Sorties</div><div style="font:1000 40px Cairo;color:#d94848">−${outV.toLocaleString('en')} DH</div></div>
+      <div style="display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:14px">${[40, 70, 55, 90, 110, 130].map((v, i) => `<div style="flex:1;height:${v * eo(P(lt, .6 + i * .15, .4))}px;background:${HD.PAL.blue[0]};border:3px solid ${K};border-radius:5px"></div>`).join('')}</div></div>`, pst(lt, -.1, .3, 60));
+    h += chip(860, 360, '👀 كلشي', lt, .5, '#fff', '#1d2a4d', 30);
+    h += chip(860, 470, '⏱ مباشر', lt, 5.4, '#ffc83d', '#1d2a4d', 30);
+    h += big(860, 600, '🏖️', lt, 7.4, 120); h += big(860, 800, '😎🍹', lt, 7.8, 90);
+    return { bg: '#d8f3ef', tag: '📈 Apps · كلشي باين', html: h, pose: lt < 3 ? 'present' : lt < 7.3 ? 'pointUp' : 'hips', mood: 'happy' };
   };
   // 9. staff PIN + audit, innocent cat
   S.s09 = lt => {
@@ -102,10 +122,10 @@
     const d = Math.min(4, Math.max(0, Math.floor((lt - .3) / .25)));
     h += box(480, 320, 300, 380, card(`<div style="padding:20px;text-align:center;direction:ltr"><div style="font:900 24px Cairo;color:#8a63d2">🔒 PIN · Yassine</div><div style="font:1000 46px Cairo;letter-spacing:8px;margin:10px 0">${'●'.repeat(d)}${'○'.repeat(4 - d)}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<div style="border:3px solid ${K};border-radius:10px;font:900 26px Cairo;padding:4px">${n}</div>`).join('')}</div></div>`), pst(lt, -.1, .3, 60));
     h += box(800, 330, 260, 380, card(`<div style="padding:14px;font:800 18px Cairo;color:#1d2a4d;direction:ltr;line-height:1.7">📝 Journal<br>21:02 Yassine · +T5<br>21:14 Sara · encaisse<br>21:30 Omar · remise<br>21:42 Yassine · annule #128</div>`), pst(lt, 2.1, .3, 60));
-    h += chip(480, 760, '💸 الميتين درهم؟ مسجلين ✓', lt, 4.1, '#dff3e1', '#2f7a43', 32);
-    if (lt > 6.9) h += big(600, 880, '😇🐈', lt, 6.9, 130);
-    h += chip(820, 940, 'بريء ✓', lt, 7.2, '#ffc83d', '#1d2a4d', 34);
-    return { bg: '#ebe1fb', tag: '🔐 Anti-vol', html: h, pose: lt < 4 ? 'present' : lt < 6.8 ? 'pointUp' : 'thumbs', mood: 'happy' };
+    h += chip(480, 760, '🚫 الشفرة؟ ما بقاتش ممكنة', lt, 4.0, '#dff3e1', '#2f7a43', 32);
+    if (lt > 6.3) h += big(600, 880, '😇🐈', lt, 6.3, 130);
+    h += chip(820, 940, 'بري ✓', lt, 6.6, '#ffc83d', '#1d2a4d', 34);
+    return { bg: '#ebe1fb', tag: '🔐 Anti-vol', html: h, pose: lt < 4 ? 'present' : lt < 6.2 ? 'pointUp' : 'thumbs', mood: 'happy' };
   };
   // 10. loyalty + branding
   S.s10 = lt => {
@@ -131,8 +151,8 @@
     let h = '';
     h += box(480, 300, 560, 380, `<div style="text-align:center;transform:scale(${lerp(.6, 1, eb(P(lt, -.1, .4)))})"><div style="font-size:100px">🍽️</div><div style="font:1000 130px Cairo;color:#1d2a4d;line-height:1;letter-spacing:6px">POS</div><div style="font:900 38px Cairo;color:#5b6c96;letter-spacing:8px">by KOPRAX</div><div style="font:900 40px Cairo;color:#1d2a4d;margin-top:14px">السيستيم اللي كيخدم بلاصتك</div></div>`, '');
     ['🧾 Caisse', '📱 Tablette', '🍳 Cuisine', '📦 Stock', '📈 Patron'].forEach((s, i) => { h += chip(470 + (i % 3) * 190, 820 + Math.floor(i / 3) * 80, s, lt, .8 + i * .25, '#fff', '#1d2a4d', 28, 0); });
-    h += box(500, 1010, 520, 110, `<div style="background:#25d366;color:#fff;border:6px solid ${K};border-radius:60px;box-shadow:6px 6px 0 ${K};text-align:center;font:1000 44px Cairo;padding:10px;transform:scale(${1 + .04 * Math.sin(lt * 6)})">💬 راسلنا دابا</div>`, pst(lt, 4.6, .35, 50));
-    return { bg: '#fff1c7', tag: 'Koprax POS', html: h, pose: lt < 4.6 ? 'present' : 'wave', mood: 'happy' };
+    h += box(500, 1010, 520, 110, `<div style="background:#25d366;color:#fff;border:6px solid ${K};border-radius:60px;box-shadow:6px 6px 0 ${K};text-align:center;font:1000 44px Cairo;padding:10px;transform:scale(${1 + .04 * Math.sin(lt * 6)})">💬 راسلنا دابا</div>`, pst(lt, 3.1, .35, 50));
+    return { bg: '#fff1c7', tag: 'Koprax POS', html: h, pose: lt < 3.1 ? "present" : "wave", mood: 'happy' };
   };
   window.POS2 = S;
 })();
