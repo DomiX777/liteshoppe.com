@@ -78,17 +78,21 @@
   };
   S.e05 = lt => {
     const id = 'e05'; let h = '';
-    const tS = w(id, 'ذكي', 2.6), tE = w(id, 'بلا', 5.4) - .15;
+    const tS = w(id, 'ساهل', 2.6), tE = w(id, 'بلا', 5.4) - .15;
     if (lt < tE) {
       h += box(620, 390, 400, 290, svg('0 0 400 290', `<rect x="30" y="10" width="340" height="220" rx="12" fill="#fff" ${SW(6)}/><rect x="50" y="30" width="300" height="180" fill="#f6f7fb" ${SW(3)}/>` + [0, 1, 2, 3, 4].map(i => HD.sh('rect', `x="${80 + i * 42}" y="${180 - (30 + i * 22) * eo(P(lt, .3 + i * .1, .5))}" width="28" height="${(30 + i * 22) * eo(P(lt, .3 + i * .1, .5))}"`, ['blue', 'purple', 'blue', 'green', 'teal'][i])).join('') + `<path d="M270 160 L300 120 L320 135 L345 85" fill="none" stroke="${GRN}" stroke-width="6" stroke-linecap="round"/><path d="M0 240 H400 L380 270 H20 Z" fill="#eef0f4" ${SW(6)}/>`), pst(lt, 0, .35) + ';' + out(lt, tE));
       h += box(700, 690, 160, 110, svg('0 0 160 110', [[50, 55, 36], [110, 70, 26]].map(([x, y, r], i) => `<g transform="rotate(${lt * (i ? -80 : 60)} ${x} ${y})"><circle cx="${x}" cy="${y}" r="${r}" fill="${HD.PAL.teal[0]}" ${SW(5)}/><circle cx="${x}" cy="${y}" r="${r / 3}" fill="#fff" ${SW(4)}/>${[0, 1, 2, 3, 4, 5].map(j => `<path d="M${x} ${y - r} L${x} ${y - r - 10}" ${SW(8)} transform="rotate(${j * 60} ${x} ${y})"/>`).join('')}</g>`).join('')), pst(lt, .5, .3) + ';' + out(lt, tS - .1));
       h += box(900, 300, 90, 110, `<div style="font-size:84px;filter:drop-shadow(0 0 ${8 + 6 * Math.sin(lt * 6)}px #ffd84a)">💡</div>`, pst(lt, 1.0, .3) + ';' + out(lt, tS - .1));
-      h += box(780, 300, 140, 80, `<div style="font:400 80px PatrickHand;color:#5a7fd6;direction:ltr">PRO</div>`, pst(lt, tS, .3) + ';' + out(lt, tE));
-      h += box(980, 330, 50, 50, `<div style="font-size:44px;color:#ffc83d">✦</div>`, pst(lt, tS + .1, .3) + ';' + out(lt, tE));
+      if (lt > tS) { // "easy": a big button pressed with one finger
+        const tap = P(lt, tS + .45, .12) * (1 - P(lt, tS + .6, .15));
+        h += box(640, 720, 360, 110, `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#3e9a52;border:6px solid ${K};border-radius:24px;box-shadow:0 ${10 - tap * 8}px 0 ${K};transform:translateY(${tap * 8}px);font:1000 46px Cairo;color:#fff;direction:rtl;white-space:nowrap">✓ كليك وحدة</div>`, pst(lt, tS, .3) + ';' + out(lt, tE));
+        h += box(900 - tap * 10, 780 + (1 - tap) * 40 - tap * 6, 110, 120, `<div style="font-size:96px;transform:rotate(-15deg)">👆</div>`, pst(lt, tS + .15, .3) + ';' + out(lt, tE));
+        if (lt > tS + .5) h += box(1000, 700, 50, 50, `<div style="font-size:44px;color:#ffc83d;transform:scale(${1 + .3 * Math.sin(lt * 8)})">✦</div>`, pst(lt, tS + .5, .25) + ';' + out(lt, tE));
+      }
     } else {
       [0, 1, 2].forEach(i => { h += box(640, 420 + i * 110, 360, 90, svg('0 0 360 90', `<circle cx="40" cy="45" r="30" fill="#5fcf86" ${SW(5)}/><path d="M26 46 L37 57 L56 34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M100 45 H${100 + 220 * eo(P(lt, tE + i * .15, .4))}" stroke="${['#3fb6a8', '#8a63d2', '#e0a800'][i]}" stroke-width="8" stroke-linecap="round"/>`), pst(lt, tE + i * .15, .3)); });
     }
-    return { bg: '#dff3e1', tag: '', html: h, pose: lt < tS ? 'present' : lt < tE ? 'hips' : 'pointUp', mood: 'happy', glasses: lt > tS && lt < tE };
+    return { bg: '#dff3e1', tag: '', html: h, pose: lt < tS ? 'present' : lt < tE ? 'thumbs' : 'pointUp', mood: 'happy' };
   };
   S.e06 = lt => {
     const id = 'e06'; let h = '';
