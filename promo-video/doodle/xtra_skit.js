@@ -51,6 +51,9 @@
   // o: {kind, arms, arms0, ak, mouth (0..1), mood, eyes, blink, item}
   window.toon = function (o) {
     const k = KIND[o.kind]; const A = o.arms0 ? lerpA(ARMS[o.arms0] || ARMS.stand, ARMS[o.arms] || ARMS.stand, eo(o.ak ?? 1)) : (ARMS[o.arms] || ARMS.stand);
+    { const sx = k.robe ? 30 : 25, sy = 122; const L0 = [100 - sx, sy], R0 = [100 + sx, sy];
+      const fix = (pts, s0) => { const d = [s0[0] - pts[0][0], s0[1] - pts[0][1]]; return [s0, [pts[1][0] + d[0] * .5, pts[1][1] + d[1] * .5], pts[2]]; };
+      A.la = fix(A.la, L0); A.ra = fix(A.ra, R0); }
     const mood = o.mood || 'happy';
     let body = '';
     if (k.robe) body = `<path d="M66 112 Q100 96 134 112 L154 340 L46 340 Z" fill="${k.col}" ${SW(6)}/><path d="M66 112 Q100 96 134 112 L154 340 L46 340 Z" fill="url(#${k.hatch})"/><path d="M100 104 L100 180" ${SW(4)}/><path d="M86 106 Q100 132 114 106" fill="none" ${SW(4)}/>`;
